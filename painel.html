@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GestMarmo — Painel do administrador</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230F172A'/%3E%3Cpolygon points='32,12 52,22 32,32 12,22' fill='%2334D399'/%3E%3Cpolygon points='12,28 32,38 52,28 52,32 32,42 12,32' fill='%23CBD5E1'/%3E%3Cpolygon points='12,38 32,48 52,38 52,42 32,52 12,42' fill='%2364748B'/%3E%3C/svg%3E">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.3/dist/umd/supabase.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@700&display=swap');
+:root{--noite:#0F172A;--esm:#34D399;--esm-esc:#059669;--pedra:#64748B;--fundo:#F1F5F9;--linha:#E2E8F0;--texto:#0F172A;--suave:#475569;
+  --verde:#047857;--verde-bg:#D1FAE5;--verm:#B91C1C;--verm-bg:#FEE2E2;--lar:#B45309;--lar-bg:#FEF3C7;--azul:#1D4ED8;--azul-bg:#DBEAFE;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:Inter,sans-serif;background:var(--fundo);color:var(--texto);min-height:100vh;}
+button{font-family:inherit;cursor:pointer;}
+input,select{font-family:inherit;font-size:14px;padding:10px 12px;border:1.5px solid var(--linha);border-radius:9px;background:#fff;color:var(--texto);outline:none;width:100%;}
+input:focus,select:focus{border-color:var(--esm-esc);}
+.logo{display:flex;align-items:center;gap:10px;font-family:'Space Grotesk',sans-serif;font-weight:700;letter-spacing:-0.8px;}
+.logo span{color:var(--esm-esc);}
+/* login */
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--noite);padding:20px;}
+.card-login{background:#fff;border-radius:20px;padding:40px 34px;width:380px;max-width:100%;}
+.card-login .logo{font-size:28px;}
+.sub{font-size:13px;color:var(--suave);margin:6px 0 28px;}
+.rot{display:block;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--suave);margin:0 0 6px;}
+.campo{margin-bottom:14px;}
+.btn{border:none;border-radius:9px;padding:12px 18px;font-size:14px;font-weight:700;}
+.btn-esc{background:var(--noite);color:#fff;width:100%;}
+.btn-esc:disabled{opacity:.6;}
+.lnk{display:block;text-align:center;margin-top:14px;font-size:13px;color:var(--esm-esc);font-weight:600;text-decoration:none;}
+.msg{font-size:13px;margin-top:14px;text-align:center;line-height:1.5;}
+.erro{color:var(--verm);font-weight:600;} .ok{color:var(--verde);font-weight:600;}
+/* app */
+#app{display:none;}
+header{background:var(--noite);color:#fff;padding:14px 24px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
+header .logo{font-size:21px;color:#fff;} header .logo span{color:var(--esm);}
+header .tag{font-size:12px;color:#CBD5E1;border:1px solid #334155;border-radius:20px;padding:3px 10px;}
+header .quem{margin-left:auto;font-size:13px;color:#CBD5E1;}
+header button{background:transparent;color:#fff;border:1px solid #475569;border-radius:8px;padding:7px 14px;font-size:13px;}
+main{max-width:1180px;margin:0 auto;padding:24px 20px 60px;}
+.resumo{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:20px;}
+.num{background:#fff;border-radius:14px;padding:16px;border:1px solid var(--linha);}
+.num b{display:block;font-size:24px;margin-top:4px;}
+.num small{font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--suave);}
+.barra{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px;}
+.barra input{max-width:320px;}
+.btn-verde{background:var(--esm-esc);color:#fff;}
+.bloco{background:#fff;border-radius:16px;border:1px solid var(--linha);padding:20px;margin-bottom:16px;}
+.bloco h2{font-size:17px;margin-bottom:4px;}
+.ajuda{font-size:13px;color:var(--suave);line-height:1.5;margin-bottom:14px;}
+.grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end;}
+.emp{background:#fff;border-radius:16px;border:1px solid var(--linha);padding:18px;margin-bottom:12px;}
+.emp.bloq{background:#FFFBFB;border-color:#FECACA;}
+.topo{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px;}
+.nome{font-size:17px;font-weight:800;}
+.det{font-size:13px;color:var(--suave);margin-top:3px;line-height:1.5;}
+.chip{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.4px;padding:3px 10px;border-radius:20px;margin-left:6px;vertical-align:middle;}
+.c-ok{background:var(--verde-bg);color:var(--verde);} .c-atr{background:var(--lar-bg);color:var(--lar);}
+.c-blq{background:var(--verm-bg);color:var(--verm);} .c-teste{background:var(--azul-bg);color:var(--azul);}
+.c-plano{background:#F1F5F9;color:#334155;}
+.acoes{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto;}
+.b2{border:1px solid var(--linha);background:#fff;color:var(--texto);border-radius:8px;padding:8px 12px;font-size:12px;font-weight:700;}
+.b2.verm{color:var(--verm);border-color:#FECACA;background:#FEF2F2;}
+.b2.verde{color:var(--verde);border-color:#A7F3D0;background:#ECFDF5;}
+.pend{font-size:12px;font-weight:700;color:var(--lar);margin-top:4px;}
+.vazio{text-align:center;color:var(--suave);padding:40px;}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--noite);color:#fff;padding:12px 20px;border-radius:10px;font-size:14px;font-weight:600;display:none;z-index:10;max-width:90%;}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <div class="card-login">
+    <div class="logo"><svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true"><polygon points="32,6 58,19 32,32 6,19" fill="#34D399"/><polygon points="6,27 32,40 58,27 58,33 32,46 6,33" fill="#94A3B8"/><polygon points="6,40 32,53 58,40 58,46 32,59 6,46" fill="#0F172A"/></svg><div>Gest<span>Marmo</span></div></div>
+    <div class="sub" id="l-sub">Painel do administrador</div>
+    <div class="campo"><label class="rot" for="l-email">E-mail</label><input id="l-email" type="email" autocomplete="username" placeholder="seu@email.com"></div>
+    <div class="campo"><label class="rot" for="l-senha">Senha</label><input id="l-senha" type="password" autocomplete="current-password" placeholder="Sua senha"></div>
+    <button class="btn btn-esc" id="l-btn" onclick="entrar()">Entrar</button>
+    <a class="lnk" href="#" id="l-troca" onclick="trocarModo();return false;">Primeiro acesso? Criar minha senha</a>
+    <div class="msg" id="l-msg"></div>
+  </div>
+</div>
+
+<style>
+/* ── layout do painel ── */
+#app{display:none;min-height:100vh;}
+#app.on{display:flex;flex-wrap:wrap;}
+#menu{flex:0 0 240px;background:var(--noite);color:#fff;display:flex;flex-direction:column;min-height:100vh;position:sticky;top:0;align-self:flex-start;height:100vh;}
+#menu .marca{padding:20px 20px 16px;border-bottom:1px solid #1E293B;}
+#menu .marca .logo{font-size:20px;color:#fff;} #menu .marca .logo span{color:var(--esm);}
+#menu .marca small{display:block;margin-top:6px;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#64748B;font-weight:700;}
+#menu nav{padding:12px 10px;display:flex;flex-direction:column;gap:4px;flex:1;}
+#menu nav button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:transparent;border:0;color:#CBD5E1;font-size:14px;font-weight:500;padding:11px 12px;border-radius:10px;}
+#menu nav button:hover{background:#1E293B;color:#fff;}
+#menu nav button.ativo{background:#1E293B;color:#fff;font-weight:600;}
+#menu nav button.ativo svg{color:var(--esm);}
+#menu nav .cont{margin-left:auto;background:var(--lar-bg);color:var(--lar);font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px;}
+#menu .pe{padding:14px 16px;border-top:1px solid #1E293B;}
+#menu .pe .quem{font-size:12px;color:#94A3B8;margin-bottom:10px;word-break:break-all;}
+#menu .pe button{width:100%;background:transparent;color:#CBD5E1;border:1px solid #334155;border-radius:10px;padding:9px;font-size:13px;font-weight:600;}
+#conteudo{flex:999 1 560px;min-width:0;padding:28px 32px 60px;max-width:1200px;}
+.secao{display:none;} .secao.on{display:block;}
+.tit{font-family:'Space Grotesk',sans-serif;font-size:27px;letter-spacing:-.5px;}
+.tit-sub{font-size:14px;color:var(--suave);margin:4px 0 20px;}
+.tabela{width:100%;border-collapse:collapse;font-size:13px;}
+.tabela th{text-align:left;font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--suave);font-weight:700;padding:8px 10px;border-bottom:1px solid var(--linha);}
+.tabela td{padding:11px 10px;border-bottom:1px solid #F1F5F9;vertical-align:middle;}
+.tabela td.num-d{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.rolar{overflow-x:auto;}
+.cab-bloco{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px;}
+.num b.verde{color:var(--verde);} .num b.lar{color:var(--lar);}
+.num .det{font-size:12px;margin-top:2px;}
+.aviso{background:var(--lar-bg);color:#78350F;border-radius:12px;padding:14px 16px;font-size:13px;line-height:1.5;margin-bottom:16px;}
+.modal{display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:20;align-items:center;justify-content:center;padding:20px;}
+.modal.on{display:flex;}
+.modal .caixa{background:#fff;border-radius:18px;padding:26px;width:460px;max-width:100%;max-height:92vh;overflow:auto;}
+.pessoa{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #F1F5F9;flex-wrap:wrap;}
+.pessoa .ini{width:38px;height:38px;border-radius:10px;background:#ECFDF5;color:var(--verde);font-weight:800;display:flex;align-items:center;justify-content:center;font-size:13px;}
+@media (max-width:820px){
+  #menu{flex:1 1 100%;min-height:0;height:auto;position:static;flex-direction:row;flex-wrap:wrap;align-items:center;}
+  #menu .marca{border:0;padding:12px 16px;} #menu .marca small{display:none;}
+  #menu nav{flex-direction:row;padding:6px 10px;flex:1 1 100%;overflow-x:auto;}
+  #menu nav button{width:auto;white-space:nowrap;}
+  #menu .pe{display:none;}
+  #conteudo{padding:20px 16px 60px;}
+}
+</style>
+
+<div id="app">
+  <aside id="menu">
+    <div class="marca">
+      <div class="logo"><svg width="24" height="24" viewBox="0 0 64 64" aria-hidden="true"><polygon points="32,6 58,19 32,32 6,19" fill="#34D399"/><polygon points="6,27 32,40 58,27 58,33 32,46 6,33" fill="#CBD5E1"/><polygon points="6,41 32,54 58,41 58,47 32,60 6,47" fill="#64748B"/></svg><b style="font-weight:700;">Gest<span>Marmo</span></b></div>
+      <small>Painel do administrador</small>
+    </div>
+    <nav aria-label="Seções do painel">
+      <button type="button" data-sec="clientes" onclick="irPara('clientes')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg>Clientes</button>
+      <button type="button" data-sec="financeiro" onclick="irPara('financeiro')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="13" rx="2"/><circle cx="12" cy="12.5" r="2.5"/><path d="M6 10v5M18 10v5"/></svg>Financeiro<span class="cont" id="cont-atraso" style="display:none;"></span></button>
+      <button type="button" data-sec="config" onclick="irPara('config')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>Configurações</button>
+    </nav>
+    <div class="pe">
+      <div class="quem" id="quem"></div>
+      <button type="button" onclick="sair()">Sair</button>
+    </div>
+  </aside>
+
+  <main id="conteudo">
+    <!-- ═════════ CLIENTES ═════════ -->
+    <section class="secao" id="sec-clientes">
+      <h1 class="tit">Clientes</h1>
+      <p class="tit-sub">Marmorarias que usam o GestMarmo: cadastro, plano e acesso.</p>
+      <div class="resumo" id="resumo-clientes"></div>
+      <div class="barra">
+        <button class="btn btn-verde" onclick="abrirNova()">+ Nova marmoraria</button>
+        <input id="busca" placeholder="Buscar marmoraria ou e-mail..." oninput="desenharLista()" aria-label="Buscar">
+        <select id="filtro" onchange="desenharLista()" style="max-width:220px;" aria-label="Filtrar">
+          <option value="">Todas</option><option value="ativa">Ativas (pagantes)</option><option value="teste">Em teste</option>
+          <option value="blq">Bloqueadas</option><option value="pend">Aguardando o 1º acesso</option>
+        </select>
+      </div>
+      <div class="bloco" id="nova" style="display:none;">
+        <h2>Nova marmoraria</h2>
+        <div class="ajuda">O e-mail informado será o <b>administrador</b> da marmoraria. Depois de criar, mande para ele a mensagem de boas-vindas (botão WhatsApp): ele cria a senha e, dentro do sistema, libera o acesso da equipe.</div>
+        <div class="grade">
+          <div><label class="rot" for="n-nome">Nome da marmoraria</label><input id="n-nome" placeholder="Marmoraria Silva"></div>
+          <div><label class="rot" for="n-admin">Nome do administrador</label><input id="n-admin" placeholder="João"></div>
+          <div><label class="rot" for="n-email">E-mail do administrador</label><input id="n-email" type="email" placeholder="joao@gmail.com"></div>
+          <div><label class="rot" for="n-plano">Plano</label><select id="n-plano"><option value="teste">Teste grátis</option><option value="basico">Básico</option><option value="avancado">Avançado</option></select></div>
+          <div><label class="rot" for="n-valor">Mensalidade (R$)</label><input id="n-valor" type="number" min="0" step="0.01" placeholder="0,00"></div>
+          <div><label class="rot" for="n-dia">Dia do vencimento</label><input id="n-dia" type="number" min="1" max="31" placeholder="10"></div>
+          <div><label class="rot" for="n-pago">1º vencimento / fim do teste</label><input id="n-pago" type="date"></div>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;">
+          <button class="btn btn-verde" onclick="criar()">Criar marmoraria</button>
+          <button class="btn b2" onclick="abrirNova(false)">Cancelar</button>
+        </div>
+        <div class="msg" id="n-msg" style="text-align:left;"></div>
+      </div>
+      <div id="lista"></div>
+    </section>
+
+    <!-- ═════════ FINANCEIRO ═════════ -->
+    <section class="secao" id="sec-financeiro">
+      <h1 class="tit">Financeiro</h1>
+      <p class="tit-sub">Mensalidades, atrasos e pagamentos recebidos.</p>
+      <div id="fin-aviso"></div>
+      <div class="resumo" id="resumo-fin"></div>
+      <div class="bloco">
+        <div class="cab-bloco"><div><h2>Mensalidades</h2><div class="ajuda" style="margin:0;">Atrasadas primeiro. "Vencimento" é a data até onde a marmoraria já pagou.</div></div></div>
+        <div class="rolar" id="fin-mensalidades"></div>
+      </div>
+      <div class="bloco">
+        <div class="cab-bloco">
+          <h2>Pagamentos recebidos</h2>
+          <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--suave);">Mês <input type="month" id="fin-mes" style="width:auto;" onchange="desenharPagamentos()"></label>
+        </div>
+        <div class="rolar" id="fin-pagamentos"></div>
+      </div>
+    </section>
+
+    <!-- ═════════ CONFIGURAÇÕES ═════════ -->
+    <section class="secao" id="sec-config">
+      <h1 class="tit">Configurações</h1>
+      <p class="tit-sub">Quem trabalha no painel e a sua senha.</p>
+      <div class="bloco">
+        <h2>Equipe do painel</h2>
+        <div class="ajuda">Pessoas que podem entrar neste painel (cadastrar clientes e registrar pagamentos). Só o dono do painel cadastra e remove pessoas. Use um e-mail que <b>não</b> seja de nenhuma marmoraria.</div>
+        <div id="equipe-lista"></div>
+        <div id="equipe-add" style="display:none;margin-top:16px;">
+          <div class="grade">
+            <div><label class="rot" for="eq-nome">Nome</label><input id="eq-nome" placeholder="Ex.: Maria"></div>
+            <div><label class="rot" for="eq-email">E-mail</label><input id="eq-email" type="email" placeholder="maria@gmail.com"></div>
+            <div><button class="btn btn-verde" style="width:100%;" onclick="addMembro()">Cadastrar pessoa</button></div>
+          </div>
+          <div class="msg" id="eq-msg" style="text-align:left;"></div>
+        </div>
+      </div>
+      <div class="bloco" style="max-width:520px;">
+        <h2>Minha senha</h2>
+        <div class="ajuda">Troque a senha que você usa para entrar no painel.</div>
+        <div class="campo"><label class="rot" for="ts-nova">Nova senha</label><input id="ts-nova" type="password" autocomplete="new-password" placeholder="Pelo menos 6 caracteres"></div>
+        <div class="campo"><label class="rot" for="ts-conf">Repita a nova senha</label><input id="ts-conf" type="password" autocomplete="new-password" placeholder="Digite de novo"></div>
+        <button class="btn btn-esc" style="width:auto;" id="ts-btn" onclick="salvarTrocaSenha()">Salvar nova senha</button>
+        <div class="msg" id="ts-msg" style="text-align:left;"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Registrar pagamento -->
+<div class="modal" id="m-pag" role="dialog" aria-modal="true" aria-labelledby="mp-tit">
+  <div class="caixa">
+    <h2 id="mp-tit" style="font-size:19px;">Registrar pagamento</h2>
+    <div class="ajuda" id="mp-quem" style="margin:4px 0 16px;"></div>
+    <div class="grade" style="grid-template-columns:repeat(2,minmax(0,1fr));">
+      <div><label class="rot" for="mp-valor">Valor recebido (R$)</label><input id="mp-valor" type="number" min="0" step="0.01"></div>
+      <div><label class="rot" for="mp-data">Data do pagamento</label><input id="mp-data" type="date"></div>
+      <div><label class="rot" for="mp-meses">Meses pagos</label><input id="mp-meses" type="number" min="1" max="24" value="1" oninput="previaPag()"></div>
+      <div><label class="rot" for="mp-forma">Forma</label><select id="mp-forma"><option>Pix</option><option>Boleto</option><option>Transferência</option><option>Dinheiro</option><option>Cartão</option></select></div>
+      <div style="grid-column:1 / -1;"><label class="rot" for="mp-obs">Observação</label><input id="mp-obs" placeholder="opcional"></div>
+    </div>
+    <div class="aviso" id="mp-previa" style="margin:16px 0 0;background:#ECFDF5;color:#065F46;"></div>
+    <div style="display:flex;gap:10px;margin-top:16px;">
+      <button class="btn b2" style="flex:1;padding:12px;" onclick="fecharPag()">Cancelar</button>
+      <button class="btn btn-verde" style="flex:1;" id="mp-btn" onclick="salvarPag()">Registrar</button>
+    </div>
+    <div class="msg" id="mp-msg"></div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+// ── Configuração ──────────────────────────────────────────────────
+const SUPABASE_URL = 'https://lzfixqihtynyvzivswff.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_Ddgv-fXNLVQF3NnqgtFlvg_aX7ipOnc';
+const SISTEMA_URL  = 'https://gestmarmo.com.br'; // endereço do sistema das marmorarias (quando estiver no ar)
+const PLANOS = { teste: 'Teste grátis', basico: 'Básico', avancado: 'Avançado' };
+
+let sb = null, modoPrimeiro = false;
+let DADOS = { empresas: [], usuarios: [], convites: [], pagamentos: [], equipe: [], ia: [] }, SOU_DONO = false, ERRO_FIN = '';
+function SB() { if (!sb) sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY); return sb; }
+const $ = id => document.getElementById(id);
+const v = id => ($(id) ? $(id).value.trim() : '');
+function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function moeda(x) { return (parseFloat(x) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
+function dataBR(d) { if (!d) return '—'; const [a, m, dd] = String(d).slice(0, 10).split('-'); return dd + '/' + m + '/' + a; }
+function hojeISO() { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); }
+function maisUmMes(iso) { const [a, m, d] = iso.split('-').map(Number); const dt = new Date(a, m, Math.min(d, new Date(a, m + 1, 0).getDate())); return dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0'); }
+function emailOk(e) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); }
+function toast(t) { const el = $('toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(el._t); el._t = setTimeout(() => el.style.display = 'none', 3500); }
+function msgLogin(t, tipo) { $('l-msg').innerHTML = t ? '<span class="' + (tipo || '') + '">' + esc(t) + '</span>' : ''; }
+function erroAmigavel(e) {
+  const m = (e && e.message) || String(e || '');
+  if (/Invalid login credentials/i.test(m)) return 'E-mail ou senha incorretos.';
+  if (/already registered|already been registered|already exists/i.test(m)) return 'Este e-mail já tem senha. Use "Entrar".';
+  if (/Password should be|at least 6/i.test(m)) return 'A senha precisa ter pelo menos 6 caracteres.';
+  if (/Failed to fetch|NetworkError/i.test(m)) return 'Sem conexão com o servidor. Verifique a internet.';
+  return m;
+}
+
+// ── Entrada ───────────────────────────────────────────────────────
+function trocarModo() {
+  modoPrimeiro = !modoPrimeiro;
+  $('l-btn').textContent = modoPrimeiro ? 'Criar senha e entrar' : 'Entrar';
+  $('l-troca').textContent = modoPrimeiro ? '← Já tenho senha' : 'Primeiro acesso? Criar minha senha';
+  $('l-senha').placeholder = modoPrimeiro ? 'Crie uma senha (mínimo 6)' : 'Sua senha';
+  msgLogin('');
+}
+async function entrar() {
+  const email = v('l-email').toLowerCase(), senha = $('l-senha').value;
+  if (!emailOk(email) || !senha) { msgLogin('Preencha o e-mail e a senha.', 'erro'); return; }
+  if (modoPrimeiro && senha.length < 6) { msgLogin('A senha precisa ter pelo menos 6 caracteres.', 'erro'); return; }
+  $('l-btn').disabled = true; msgLogin(modoPrimeiro ? 'Criando a senha...' : 'Entrando...');
+  try {
+    const r = modoPrimeiro ? await SB().auth.signUp({ email, password: senha }) : await SB().auth.signInWithPassword({ email, password: senha });
+    if (r.error) throw r.error;
+    if (!r.data.session) { msgLogin('Senha criada. Agora entre com seu e-mail e senha.', 'ok'); if (modoPrimeiro) trocarModo(); }
+    else await abrirPainel(r.data.user);
+  } catch (e) { msgLogin(erroAmigavel(e), 'erro'); }
+  $('l-btn').disabled = false;
+}
+async function abrirPainel(user) {
+  const r = await SB().rpc('sou_super_admin');
+  if (r.error || r.data !== true) {
+    await SB().auth.signOut();
+    $('login').style.display = 'flex'; $('app').style.display = 'none';
+    msgLogin('Este painel é só para a administração do GestMarmo.', 'erro');
+    return;
+  }
+  $('quem').textContent = user.email;
+  $('login').style.display = 'none'; $('app').classList.add('on');
+  let sec = 'clientes'; try { sec = localStorage.getItem('gm_painel_sec') || 'clientes'; } catch (e) {}
+  irPara(['clientes','financeiro','config'].includes(sec) ? sec : 'clientes');
+  await carregar();
+}
+async function sair() { try { await SB().auth.signOut(); } catch (e) {} location.reload(); }
+
+// ── Navegação ─────────────────────────────────────────────────────
+function irPara(sec) {
+  ['clientes', 'financeiro', 'config'].forEach(s => {
+    $('sec-' + s).classList.toggle('on', s === sec);
+    document.querySelector('#menu nav button[data-sec="' + s + '"]').classList.toggle('ativo', s === sec);
+  });
+  try { localStorage.setItem('gm_painel_sec', sec); } catch (e) {}
+  window.scrollTo(0, 0);
+}
+
+// ── Dados ─────────────────────────────────────────────────────────
+async function carregar() {
+  $('lista').innerHTML = '<div class="vazio">Carregando marmorarias...</div>';
+  const [re, ru, rc, rp, req, rd, ria] = await Promise.all([
+    SB().from('empresas').select('*').order('criada_em', { ascending: false }),
+    SB().from('usuarios').select('empresa_id,nome,email,perfil,ativo'),
+    SB().from('convites').select('empresa_id,email,nome,perfil').is('aceito_em', null),
+    SB().from('pagamentos').select('*').order('pago_em', { ascending: false }).limit(2000),
+    SB().rpc('admin_listar_equipe'),
+    SB().rpc('sou_dono_painel'),
+    SB().from('ia_uso').select('*').eq('mes', mesAtual())
+  ]);
+  if (re.error) { $('lista').innerHTML = '<div class="vazio erro">Erro ao carregar: ' + esc(re.error.message) + '</div>'; return; }
+  ERRO_FIN = (rp.error || req.error) ? 'Falta rodar no Supabase o arquivo <b>gestmarmo_painel_2.sql</b> (histórico de pagamentos e equipe do painel). Sem ele, o Financeiro e a Equipe não funcionam.' : '';
+  SOU_DONO = rd.data === true;
+  DADOS = { empresas: re.data || [], usuarios: ru.data || [], convites: rc.data || [], pagamentos: rp.data || [], equipe: req.data || [], ia: ria.error ? null : (ria.data || []) };
+  desenharTudo();
+}
+function desenharTudo() { desenharResumo(); desenharLista(); desenharFinanceiro(); desenharEquipe(); }
+function nomeEmpresa(id) { const e = DADOS.empresas.find(x => x.id === id); return e ? e.nome : '—'; }
+function diasEntre(a, b) { return Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 86400000); }
+function situacao(e) {
+  if (!e.ativa) return { cod: 'blq', txt: 'BLOQUEADA', cls: 'c-blq' };
+  const hoje = hojeISO();
+  if (e.plano === 'teste') {
+    if (e.pago_ate && e.pago_ate < hoje) return { cod: 'testev', txt: 'TESTE VENCIDO', cls: 'c-atr' };
+    return { cod: 'teste', txt: 'EM TESTE', cls: 'c-teste' };
+  }
+  if (e.pago_ate && e.pago_ate < hoje) {
+    const dias = diasEntre(e.pago_ate, hoje);
+    return { cod: 'atr', txt: 'ATRASADA ' + dias + (dias === 1 ? ' DIA' : ' DIAS'), cls: 'c-atr', dias };
+  }
+  if (e.pago_ate && diasEntre(hoje, e.pago_ate) <= 7) return { cod: 'vence', txt: 'VENCE EM ' + diasEntre(hoje, e.pago_ate) + ' DIA(S)', cls: 'c-teste' };
+  return { cod: 'ok', txt: 'EM DIA', cls: 'c-ok' };
+}
+function pendente(e) { return DADOS.convites.find(c => c.empresa_id === e.id && c.perfil === 'dono'); }
+
+// ── Clientes ──────────────────────────────────────────────────────
+function desenharResumo() {
+  const E = DADOS.empresas;
+  const pag = E.filter(e => e.ativa && e.plano !== 'teste').length;
+  const tes = E.filter(e => e.ativa && e.plano === 'teste').length;
+  const blq = E.filter(e => !e.ativa).length;
+  const pend = E.filter(e => pendente(e)).length;
+  $('resumo-clientes').innerHTML = [['Marmorarias', E.length], ['Ativas (pagantes)', pag], ['Em teste grátis', tes], ['Bloqueadas', blq], ['Aguardando 1º acesso', pend]]
+    .map(([l, x]) => '<div class="num"><small>' + l + '</small><b>' + x + '</b></div>').join('');
+}
+function desenharLista() {
+  const busca = v('busca').toLowerCase(), filtro = v('filtro');
+  const E = DADOS.empresas.filter(e => {
+    if (filtro === 'ativa' && !(e.ativa && e.plano !== 'teste')) return false;
+    if (filtro === 'teste' && !(e.ativa && e.plano === 'teste')) return false;
+    if (filtro === 'blq' && e.ativa) return false;
+    if (filtro === 'pend' && !pendente(e)) return false;
+    return !busca || (e.nome || '').toLowerCase().includes(busca) || (e.email || '').toLowerCase().includes(busca);
+  });
+  if (!DADOS.empresas.length) { $('lista').innerHTML = '<div class="vazio">Nenhuma marmoraria ainda. Clique em <b>+ Nova marmoraria</b>.</div>'; return; }
+  if (!E.length) { $('lista').innerHTML = '<div class="vazio">Nenhuma marmoraria encontrada.</div>'; return; }
+  $('lista').innerHTML = E.map(e => {
+    const s = situacao(e);
+    const equipe = DADOS.usuarios.filter(u => u.empresa_id === e.id && u.ativo);
+    const adm = DADOS.usuarios.find(u => u.empresa_id === e.id && u.perfil === 'dono');
+    const pend = pendente(e);
+    const opPlano = Object.keys(PLANOS).map(k => '<option value="' + k + '"' + (e.plano === k ? ' selected' : '') + '>' + PLANOS[k] + '</option>').join('');
+    return '<div class="emp' + (e.ativa ? '' : ' bloq') + '">'
+      + '<div class="topo"><div style="flex:1;min-width:240px;">'
+      + '<div class="nome">' + esc(e.nome) + '<span class="chip ' + s.cls + '">' + s.txt + '</span><span class="chip c-plano">' + esc(PLANOS[e.plano] || e.plano) + '</span></div>'
+      + '<div class="det">Administrador: <b>' + esc(adm ? (adm.nome || adm.email) + ' · ' + adm.email : (pend ? (pend.nome ? pend.nome + ' · ' : '') + pend.email : e.email || '—')) + '</b>'
+      + ' · ' + equipe.length + ' pessoa(s) com acesso · cliente desde ' + dataBR(e.criada_em)
+      + (e.telefone ? ' · ' + esc(e.telefone) : '') + (e.cidade ? ' · ' + esc(e.cidade) : '') + '</div>'
+      + (pend ? '<div class="pend">O administrador ainda não criou a senha</div>' : '')
+      + iaLinha(e)
+      + '</div><div class="acoes">'
+      + '<button class="b2" onclick="whats(\'' + e.id + '\')">WhatsApp de boas-vindas</button>'
+      + (pend ? '<button class="b2" onclick="trocarEmail(\'' + e.id + '\')">Corrigir e-mail</button>' : '')
+      + '<button class="b2 ' + (e.ativa ? 'verm' : 'verde') + '" onclick="salvar(\'' + e.id + '\',' + (!e.ativa) + ')">' + (e.ativa ? 'Bloquear acesso' : 'Liberar acesso') + '</button>'
+      + '</div></div>'
+      + '<div class="grade">'
+      + '<div><label class="rot" for="p-' + e.id + '">Plano</label><select id="p-' + e.id + '">' + opPlano + '</select></div>'
+      + '<div><label class="rot" for="v-' + e.id + '">Mensalidade (R$)</label><input id="v-' + e.id + '" type="number" min="0" step="0.01" value="' + (e.valor_mensal ?? '') + '"></div>'
+      + '<div><label class="rot" for="d-' + e.id + '">Dia do vencimento</label><input id="d-' + e.id + '" type="number" min="1" max="31" value="' + (e.dia_vencimento ?? '') + '"></div>'
+      + '<div><label class="rot" for="g-' + e.id + '">' + (e.plano === 'teste' ? 'Teste até' : 'Pago até') + '</label><input id="g-' + e.id + '" type="date" value="' + (e.pago_ate || '') + '"></div>'
+      + '<div><label class="rot" for="ia-' + e.id + '">Limite IA (perguntas/mês)</label><input id="ia-' + e.id + '" type="number" min="0" value="' + (e.ia_limite ?? '') + '" placeholder="padrão: ' + (e.plano === 'teste' ? 100 : 300) + '"' + (e.plano === 'basico' ? ' disabled title="Plano Básico não tem IA"' : '') + '></div>'
+      + '<div style="grid-column:span 2;min-width:0;"><label class="rot" for="o-' + e.id + '">Anotação</label><input id="o-' + e.id + '" value="' + esc(e.obs_admin || '') + '" placeholder="ex.: paga por Pix todo dia 10"></div>'
+      + '</div>'
+      + '<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">'
+      + '<button class="b2" style="background:var(--noite);color:#fff;border-color:var(--noite);" onclick="salvar(\'' + e.id + '\', null)">Salvar alterações</button>'
+      + '</div></div>';
+  }).join('');
+}
+
+function iaLinha(e) {
+  if (e.plano === 'basico') return '<div class="det">Assistente IA: não incluído no plano Básico</div>';
+  if (DADOS.ia === null) return '<div class="det" style="color:var(--lar);">Assistente IA: rode o arquivo gestmarmo_ia.sql para ver o uso</div>';
+  const u = DADOS.ia.find(x => x.empresa_id === e.id) || { perguntas: 0, tokens_entrada: 0, tokens_saida: 0 };
+  const lim = e.ia_limite ?? (e.plano === 'teste' ? 100 : 300);
+  const custo = (u.tokens_entrada * 2 + u.tokens_saida * 10) / 1e6 * 5.3; // Sonnet 5.5: US$ 2 / 10 por milhão · dólar ~R$ 5,30
+  return '<div class="det">Assistente IA neste mês: <b>' + u.perguntas + ' de ' + lim + '</b> perguntas · custo aproximado ' + moeda(custo) + '</div>';
+}
+
+// ── Financeiro ────────────────────────────────────────────────────
+function mesAtual() { return hojeISO().slice(0, 7); }
+function nomeMes(ym) { const [a, m] = ym.split('-'); return ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'][+m - 1] + '/' + a; }
+function desenharFinanceiro() {
+  $('fin-aviso').innerHTML = ERRO_FIN ? '<div class="aviso">' + ERRO_FIN + '</div>' : '';
+  if (!$('fin-mes').value) $('fin-mes').value = mesAtual();
+  const pagantes = DADOS.empresas.filter(e => e.plano !== 'teste');
+  const ativos = pagantes.filter(e => e.ativa);
+  const previsto = ativos.reduce((t, e) => t + (parseFloat(e.valor_mensal) || 0), 0);
+  const ma = mesAtual();
+  const recebido = DADOS.pagamentos.filter(p => String(p.pago_em).slice(0, 7) === ma).reduce((t, p) => t + (parseFloat(p.valor) || 0), 0);
+  const atr = ativos.filter(e => situacao(e).cod === 'atr');
+  const atrValor = atr.reduce((t, e) => t + (parseFloat(e.valor_mensal) || 0), 0);
+  const vence = ativos.filter(e => situacao(e).cod === 'vence');
+  $('resumo-fin').innerHTML =
+      '<div class="num"><small>Receita mensal prevista</small><b>' + moeda(previsto) + '</b><div class="det">' + ativos.length + ' marmoraria(s) pagante(s)</div></div>'
+    + '<div class="num"><small>Recebido em ' + nomeMes(ma) + '</small><b class="verde">' + moeda(recebido) + '</b><div class="det">' + DADOS.pagamentos.filter(p => String(p.pago_em).slice(0, 7) === ma).length + ' pagamento(s)</div></div>'
+    + '<div class="num"><small>Em atraso</small><b class="lar">' + atr.length + '</b><div class="det">' + moeda(atrValor) + ' por mês</div></div>'
+    + '<div class="num"><small>Vencem em 7 dias</small><b>' + vence.length + '</b><div class="det">' + moeda(vence.reduce((t, e) => t + (parseFloat(e.valor_mensal) || 0), 0)) + '</div></div>';
+  const c = $('cont-atraso'); c.style.display = atr.length ? '' : 'none'; c.textContent = atr.length;
+
+  const ordem = { atr: 0, vence: 1, ok: 2, blq: 3 };
+  const lista = pagantes.slice().sort((a, b) => (ordem[situacao(a).cod] ?? 9) - (ordem[situacao(b).cod] ?? 9) || String(a.pago_ate || '').localeCompare(String(b.pago_ate || '')));
+  const testes = DADOS.empresas.filter(e => e.plano === 'teste').length;
+  $('fin-mensalidades').innerHTML = !lista.length
+    ? '<div class="vazio" style="padding:24px;">Nenhuma marmoraria pagante ainda.' + (testes ? ' ' + testes + ' em teste grátis (veja em Clientes).' : '') + '</div>'
+    : '<table class="tabela"><thead><tr><th>Marmoraria</th><th>Plano</th><th style="text-align:right;">Mensalidade</th><th>Vencimento</th><th>Situação</th><th></th></tr></thead><tbody>'
+      + lista.map(e => {
+          const s = situacao(e);
+          const ultimo = DADOS.pagamentos.find(p => p.empresa_id === e.id);
+          return '<tr><td><b>' + esc(e.nome) + '</b>' + (ultimo ? '<div class="det" style="font-size:12px;color:var(--suave);">Último: ' + dataBR(ultimo.pago_em) + ' · ' + moeda(ultimo.valor) + '</div>' : '') + '</td>'
+            + '<td>' + esc(PLANOS[e.plano] || e.plano) + '</td>'
+            + '<td class="num-d">' + (e.valor_mensal != null ? moeda(e.valor_mensal) : '—') + '</td>'
+            + '<td>' + dataBR(e.pago_ate) + '</td>'
+            + '<td><span class="chip ' + s.cls + '" style="margin:0;">' + s.txt + '</span></td>'
+            + '<td style="text-align:right;white-space:nowrap;">'
+            + ((s.cod === 'atr' || s.cod === 'vence') ? '<button class="b2" onclick="cobrar(\'' + e.id + '\')">Cobrar no WhatsApp</button> ' : '')
+            + '<button class="b2 verde" onclick="abrirPag(\'' + e.id + '\')" ' + (ERRO_FIN ? 'disabled' : '') + '>Registrar pagamento</button></td></tr>';
+        }).join('') + '</tbody></table>';
+  desenharPagamentos();
+}
+function desenharPagamentos() {
+  const ym = $('fin-mes').value || mesAtual();
+  const P = DADOS.pagamentos.filter(p => String(p.pago_em).slice(0, 7) === ym);
+  const total = P.reduce((t, p) => t + (parseFloat(p.valor) || 0), 0);
+  $('fin-pagamentos').innerHTML = !P.length
+    ? '<div class="vazio" style="padding:24px;">Nenhum pagamento registrado em ' + nomeMes(ym) + '.</div>'
+    : '<table class="tabela"><thead><tr><th>Data</th><th>Marmoraria</th><th style="text-align:right;">Valor</th><th>Meses</th><th>Forma</th><th>Registrado por</th><th></th></tr></thead><tbody>'
+      + P.map(p => '<tr><td>' + dataBR(p.pago_em) + '</td><td><b>' + esc(nomeEmpresa(p.empresa_id)) + '</b>' + (p.obs ? '<div style="font-size:12px;color:var(--suave);">' + esc(p.obs) + '</div>' : '') + '</td>'
+        + '<td class="num-d">' + moeda(p.valor) + '</td><td>' + (p.meses || 1) + ' · até ' + dataBR(p.pago_ate_depois) + '</td><td>' + esc(p.forma || '—') + '</td>'
+        + '<td style="font-size:12px;color:var(--suave);">' + esc(p.registrado_por || '—') + '</td>'
+        + '<td style="text-align:right;"><button class="b2 verm" onclick="excluirPag(\'' + p.id + '\')">Excluir</button></td></tr>').join('')
+      + '<tr><td colspan="2" style="font-weight:800;">Total de ' + nomeMes(ym) + '</td><td class="num-d" style="font-weight:800;">' + moeda(total) + '</td><td colspan="4"></td></tr></tbody></table>';
+}
+let PAG_EMP = null;
+function abrirPag(id) {
+  const e = DADOS.empresas.find(x => x.id === id); PAG_EMP = e;
+  $('mp-quem').textContent = e.nome + ' · ' + (PLANOS[e.plano] || e.plano) + ' · mensalidade ' + (e.valor_mensal != null ? moeda(e.valor_mensal) : 'não definida');
+  $('mp-valor').value = e.valor_mensal != null ? e.valor_mensal : '';
+  $('mp-data').value = hojeISO(); $('mp-meses').value = 1; $('mp-forma').value = 'Pix'; $('mp-obs').value = ''; $('mp-msg').textContent = '';
+  previaPag(); $('m-pag').classList.add('on'); $('mp-valor').focus();
+}
+function fecharPag() { $('m-pag').classList.remove('on'); PAG_EMP = null; }
+function somaMeses(iso, n) { let d = iso; for (let i = 0; i < n; i++) d = maisUmMes(d); return d; }
+function previaPag() {
+  if (!PAG_EMP) return;
+  const n = Math.max(1, parseInt($('mp-meses').value, 10) || 1);
+  const base = PAG_EMP.pago_ate || $('mp-data').value || hojeISO();
+  $('mp-previa').innerHTML = 'Vencimento: <b>' + dataBR(PAG_EMP.pago_ate) + '</b> → <b>' + dataBR(somaMeses(base, n)) + '</b>';
+}
+async function salvarPag() {
+  const valor = parseFloat($('mp-valor').value);
+  if (!(valor > 0)) { $('mp-msg').innerHTML = '<span class="erro">Informe o valor recebido.</span>'; return; }
+  $('mp-btn').disabled = true;
+  const { data, error } = await SB().rpc('admin_registrar_pagamento', {
+    p_empresa: PAG_EMP.id, p_valor: valor, p_pago_em: $('mp-data').value || hojeISO(),
+    p_meses: Math.max(1, parseInt($('mp-meses').value, 10) || 1), p_forma: $('mp-forma').value, p_obs: v('mp-obs') || null
+  });
+  $('mp-btn').disabled = false;
+  if (error) { $('mp-msg').innerHTML = '<span class="erro">' + esc(error.message) + '</span>'; return; }
+  const nome = PAG_EMP.nome; fecharPag(); await carregar();
+  toast('Pagamento registrado · ' + nome + ' pago até ' + dataBR(data));
+}
+async function excluirPag(id) {
+  const p = DADOS.pagamentos.find(x => x.id === id);
+  if (!confirm('Excluir o pagamento de ' + moeda(p.valor) + ' da ' + nomeEmpresa(p.empresa_id) + ' (' + dataBR(p.pago_em) + ')?\nO vencimento volta para ' + dataBR(p.pago_ate_antes) + '.')) return;
+  const { error } = await SB().rpc('admin_excluir_pagamento', { p_id: id });
+  if (error) { toast('Erro: ' + error.message); return; }
+  await carregar(); toast('Pagamento excluído');
+}
+function cobrar(id) {
+  const e = DADOS.empresas.find(x => x.id === id), s = situacao(e);
+  const msg = 'Olá! Tudo bem? 🙂\n\n'
+    + (s.cod === 'atr' ? 'Consta em aberto a mensalidade do GestMarmo da *' + e.nome + '*, vencida em ' + dataBR(e.pago_ate) + '.'
+                       : 'Passando para lembrar que a mensalidade do GestMarmo da *' + e.nome + '* vence em ' + dataBR(e.pago_ate) + '.')
+    + (e.valor_mensal != null ? '\nValor: *' + moeda(e.valor_mensal) + '*' : '')
+    + '\n\nSe já pagou, por favor desconsidere. Obrigado!';
+  const tel = String(e.telefone || '').replace(/\D/g, '');
+  window.open('https://wa.me/' + (tel.length >= 10 ? '55' + tel.replace(/^55(?=\d{10,11}$)/, '') : '') + '?text=' + encodeURIComponent(msg), '_blank');
+}
+
+// ── Configurações ─────────────────────────────────────────────────
+function desenharEquipe() {
+  if (ERRO_FIN) { $('equipe-lista').innerHTML = '<div class="aviso">' + ERRO_FIN + '</div>'; $('equipe-add').style.display = 'none'; return; }
+  $('equipe-add').style.display = SOU_DONO ? '' : 'none';
+  $('equipe-lista').innerHTML = DADOS.equipe.map(m => {
+    const nome = m.nome || m.email.split('@')[0];
+    return '<div class="pessoa"><div class="ini">' + esc(nome.slice(0, 2).toUpperCase()) + '</div>'
+      + '<div style="flex:1;min-width:200px;"><b>' + esc(nome) + '</b><div style="font-size:13px;color:var(--suave);">' + esc(m.email) + ' · desde ' + dataBR(m.criado_em) + '</div></div>'
+      + (m.dono ? '<span class="chip c-plano">DONO</span>' : (m.tem_acesso ? '<span class="chip c-ok">COM ACESSO</span>' : '<span class="chip c-atr">AGUARDANDO 1º ACESSO</span>'))
+      + (!m.dono && !m.tem_acesso ? '<button class="b2" onclick="copiarConvite(\'' + esc(m.email) + '\')">Copiar instruções</button>' : '')
+      + (SOU_DONO && !m.dono ? '<button class="b2 verm" onclick="removerMembro(\'' + esc(m.email) + '\')">Remover</button>' : '')
+      + '</div>';
+  }).join('') || '<div class="vazio">Ninguém cadastrado.</div>';
+}
+function textoConvite(email) {
+  return 'Olá! Você foi cadastrado(a) no painel do GestMarmo.\n\n1. Abra o painel do GestMarmo\n2. Clique em "Primeiro acesso? Criar minha senha"\n3. Use o e-mail ' + email + ' e crie sua senha.';
+}
+async function copiarConvite(email) {
+  try { await navigator.clipboard.writeText(textoConvite(email)); toast('Instruções copiadas. Cole no WhatsApp da pessoa.'); }
+  catch (e) { prompt('Copie as instruções:', textoConvite(email)); }
+}
+async function addMembro() {
+  const nome = v('eq-nome'), email = v('eq-email').toLowerCase(), m = $('eq-msg');
+  if (!emailOk(email)) { m.innerHTML = '<span class="erro">Confira o e-mail.</span>'; return; }
+  const { error } = await SB().rpc('admin_add_membro', { p_email: email, p_nome: nome || null });
+  if (error) { m.innerHTML = '<span class="erro">' + esc(error.message) + '</span>'; return; }
+  $('eq-nome').value = ''; $('eq-email').value = ''; m.innerHTML = '';
+  await carregar();
+  toast(email + ' cadastrado. Use "Copiar instruções" e mande para a pessoa.');
+}
+async function removerMembro(email) {
+  if (!confirm('Remover ' + email + ' do painel? A pessoa não conseguirá mais entrar.')) return;
+  const { error } = await SB().rpc('admin_remover_membro', { p_email: email });
+  if (error) { toast('Erro: ' + error.message); return; }
+  await carregar(); toast('Pessoa removida do painel');
+}
+async function salvarTrocaSenha() {
+  const a = $('ts-nova').value, b = $('ts-conf').value, m = $('ts-msg');
+  if (a.length < 6) { m.innerHTML = '<span class="erro">A senha precisa ter pelo menos 6 caracteres.</span>'; return; }
+  if (a !== b) { m.innerHTML = '<span class="erro">As duas senhas não são iguais.</span>'; return; }
+  $('ts-btn').disabled = true;
+  const { error } = await SB().auth.updateUser({ password: a });
+  $('ts-btn').disabled = false;
+  if (error) { m.innerHTML = '<span class="erro">' + esc(/same|different/i.test(error.message) ? 'A nova senha precisa ser diferente da atual.' : 'Não foi possível trocar: ' + error.message) + '</span>'; return; }
+  $('ts-nova').value = ''; $('ts-conf').value = ''; m.innerHTML = '<span class="ok">Senha trocada! Use a nova senha no próximo acesso.</span>';
+}
+
+// ── Ações de clientes ─────────────────────────────────────────────
+function abrirNova(mostrar) {
+  const el = $('nova'); const abrir = mostrar === undefined ? el.style.display === 'none' : mostrar;
+  el.style.display = abrir ? 'block' : 'none';
+  if (abrir) { $('n-msg').innerHTML = ''; $('n-pago').value = $('n-pago').value || maisUmMes(hojeISO()); $('n-nome').focus(); }
+}
+async function criar() {
+  const nome = v('n-nome'), admin = v('n-admin'), email = v('n-email').toLowerCase();
+  const valor = v('n-valor'), dia = v('n-dia');
+  if (!nome) { $('n-msg').innerHTML = '<span class="erro">Informe o nome da marmoraria.</span>'; return; }
+  if (!emailOk(email)) { $('n-msg').innerHTML = '<span class="erro">Confira o e-mail do administrador.</span>'; return; }
+  const { error } = await SB().rpc('criar_marmoraria', {
+    p_nome: nome, p_email_admin: email, p_nome_admin: admin || null, p_plano: v('n-plano'),
+    p_valor_mensal: valor === '' ? null : parseFloat(valor), p_dia_vencimento: dia === '' ? null : parseInt(dia, 10),
+    p_pago_ate: v('n-pago') || null
+  });
+  if (error) { $('n-msg').innerHTML = '<span class="erro">' + esc(error.message) + '</span>'; return; }
+  ['n-nome', 'n-admin', 'n-email', 'n-valor', 'n-dia', 'n-pago'].forEach(id => $(id).value = '');
+  abrirNova(false);
+  await carregar();
+  toast(nome + ' criada! Agora mande a mensagem de boas-vindas pelo WhatsApp.');
+}
+async function salvar(id, novaAtiva) {
+  const e = DADOS.empresas.find(x => x.id === id);
+  if (novaAtiva === false && !confirm('Bloquear o acesso da ' + e.nome + '? Ninguém da equipe dela conseguirá entrar até você liberar.')) return;
+  const valor = v('v-' + id), dia = v('d-' + id);
+  const { error } = await SB().rpc('admin_atualizar_empresa', {
+    p_id: id, p_ativa: novaAtiva, p_plano: v('p-' + id),
+    p_valor_mensal: valor === '' ? null : parseFloat(valor), p_dia_vencimento: dia === '' ? null : parseInt(dia, 10),
+    p_pago_ate: v('g-' + id) || null, p_obs: v('o-' + id) || null
+  });
+  if (error) { toast('Erro: ' + error.message); return; }
+  if (novaAtiva === null && $('ia-' + id)) {
+    const li = v('ia-' + id), novo = li === '' ? null : parseInt(li, 10);
+    if ((novo ?? null) !== (e.ia_limite ?? null)) {
+      const r2 = await SB().rpc('admin_limite_ia', { p_id: id, p_limite: novo });
+      if (r2.error) { toast('Salvo, mas o limite da IA não: ' + r2.error.message); await carregar(); return; }
+    }
+  }
+  await carregar();
+  toast(novaAtiva === true ? 'Acesso liberado' : novaAtiva === false ? 'Acesso bloqueado' : 'Salvo');
+}
+async function trocarEmail(id) {
+  const e = DADOS.empresas.find(x => x.id === id);
+  const novo = (prompt('Novo e-mail do administrador da ' + e.nome + ':', e.email || '') || '').trim().toLowerCase();
+  if (!novo) return;
+  if (!emailOk(novo)) { toast('E-mail inválido.'); return; }
+  const { error } = await SB().rpc('admin_trocar_email_admin', { p_empresa: id, p_email: novo });
+  if (error) { toast('Erro: ' + error.message); return; }
+  await carregar(); toast('E-mail do administrador atualizado');
+}
+function mensagemBoasVindas(e) {
+  const adm = DADOS.usuarios.find(u => u.empresa_id === e.id && u.perfil === 'dono');
+  const pend = pendente(e);
+  const nome = (adm && adm.nome) || (pend && pend.nome) || '';
+  const email = (adm && adm.email) || (pend && pend.email) || e.email;
+  return 'Olá' + (nome ? ' ' + nome : '') + '! 👋\n\n'
+    + 'O GestMarmo da *' + e.nome + '* está pronto.\n\n'
+    + '1️⃣ Acesse: ' + SISTEMA_URL + '\n'
+    + '2️⃣ Clique em *"Primeiro acesso? Criar minha senha"*\n'
+    + '3️⃣ Use o e-mail *' + email + '* e crie sua senha\n\n'
+    + 'Depois, em *Configurações → Equipe e acessos*, você libera o acesso da sua equipe (financeiro, encarregado, serrador, acabador...).\n\n'
+    + 'Qualquer dúvida, é só chamar aqui. 🙂';
+}
+function whats(id) {
+  const e = DADOS.empresas.find(x => x.id === id);
+  window.open('https://wa.me/?text=' + encodeURIComponent(mensagemBoasVindas(e)), '_blank');
+}
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && $('m-pag').classList.contains('on')) fecharPag(); });
+
+// ── Início ────────────────────────────────────────────────────────
+['l-email', 'l-senha'].forEach(id => $(id).addEventListener('keydown', ev => { if (ev.key === 'Enter') entrar(); }));
+window.addEventListener('load', async () => {
+  try {
+    const s = await SB().auth.getSession();
+    const user = s.data && s.data.session && s.data.session.user;
+    if (user) await abrirPainel(user);
+  } catch (e) { console.error(e); }
+});
+</script>
+</body>
+</html>
