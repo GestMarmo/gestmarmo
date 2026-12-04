@@ -5977,8 +5977,29 @@ async function gmCarregarEquipe() {
   } catch (e) { GM.equipe = []; }
 }
 
+// O login venceu e não deu para renovar sozinho: volta para a tela de entrar, em vez de
+// deixar o sistema aberto dando "erro do servidor" em tudo.
+function gmSessaoExpirou() {
+  var app = document.getElementById('app');
+  if (!app || app.style.display === 'none') return;
+  gmMostrarLogin(); gmTela('entrar');
+  gmMsg('Seu acesso expirou (o computador ficou parado ou sem internet por um tempo). Entre de novo para continuar. Nada foi perdido.', 'erro');
+}
+async function gmConferirSessao() {
+  try {
+    var r = await getSB().auth.getSession();
+    if (r && r.data && r.data.session) return true;
+    var rr = await getSB().auth.refreshSession();
+    if (rr && rr.data && rr.data.session) return true;
+  } catch (e) { return true; } // sem internet: não derruba ninguém
+  gmSessaoExpirou();
+  return false;
+}
+function gmErroDeAcesso(m) { return /permission denied|JWT|not authenticated|401|PGRST30/i.test(String(m || '')); }
 async function gmSair(msg) {
+  window._gmSaindo = true;
   try { await getSB().auth.signOut(); } catch (e) {}
+  window._gmSaindo = false;
   gmMostrarLogin(); gmTela('entrar');
   if (msg) gmMsg(msg, 'erro');
   return false;
@@ -6022,7 +6043,12 @@ async function gmPrepararAuth() {
   });
   var recuperando = /type=recovery/.test(location.hash + location.search);
   try {
-    getSB().auth.onAuthStateChange(function(ev){ if (ev === 'PASSWORD_RECOVERY') { gmMostrarLogin(); gmTela('novasenha'); } });
+    getSB().auth.onAuthStateChange(function(ev){
+      if (ev === 'PASSWORD_RECOVERY') { gmMostrarLogin(); gmTela('novasenha'); }
+      if (ev === 'SIGNED_OUT' && !window._gmSaindo) gmSessaoExpirou();
+    });
+    // Voltou para a aba depois de um tempo (PC dormiu, aba esquecida aberta)? Confere se o login ainda vale.
+    document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'visible') gmConferirSessao(); });
   } catch (e) {}
   if (recuperando) { gmMostrarLogin(); gmTela('novasenha'); return; }
   try {
@@ -12644,6 +12670,7 @@ async function abrirTelaOrcamentoPedido(id) {
 
   // Busca do Supabase — lista todos e filtra pelo pedido_id
   let orc = null;
+  let _motivoFalha = '';
   let supabaseRespondeu = false; // true = Supabase respondeu normalmente (achando ou não algo); só cai no fallback local se Supabase falhar de verdade
   try {
     let { data, error } = await getSB().from('orcamentos')
@@ -12683,17 +12710,27 @@ async function abrirTelaOrcamentoPedido(id) {
       salvarOrcamentos(orcsLocal);
     }
   } catch(e) {
-    console.warn('Erro Supabase:', e.message);
+    _motivoFalha = (e && (e.message || e.details || e.code)) || String(e);
+    console.warn('Erro Supabase:', _motivoFalha, e);
   }
 
   // Se o banco NÃO respondeu (sem internet / erro), não abrimos o orçamento. Abrir uma cópia
   // local possivelmente antiga e depois salvar por cima, ou criar um orçamento em branco
   // (que viraria um segundo registro do mesmo pedido), é o que faz orçamento sumir.
+  if (!supabaseRespondeu && gmErroDeAcesso(_motivoFalha) && !window._orcTentouRenovar) {
+    // Login vencido: tenta renovar e abrir de novo, sem incomodar ninguém.
+    window._orcTentouRenovar = true;
+    try { const rr = await getSB().auth.refreshSession(); if (rr && rr.data && rr.data.session) { await abrirTelaOrcamentoPedido(id); return; } } catch (e) {}
+    finally { window._orcTentouRenovar = false; }
+    pedidoOrcAtual = null; localStorage.removeItem('mf_orc_aberto');
+    gmSessaoExpirou();
+    return;
+  }
   if (!supabaseRespondeu) {
-    registrarErroSistema('abrir_orcamento', 'Banco não respondeu ao abrir orçamento', 'pedido ' + idOrc);
+    registrarErroSistema('abrir_orcamento', 'Banco não respondeu ao abrir orçamento: ' + _motivoFalha, 'pedido ' + idOrc);
     pedidoOrcAtual = null;
     localStorage.removeItem('mf_orc_aberto');
-    alert('Não consegui carregar este orçamento do banco de dados (sem conexão ou erro do servidor).\n\nNada foi alterado. Verifique a internet e tente abrir de novo em instantes.');
+    alert('Não consegui carregar este orçamento do banco de dados (sem conexão ou erro do servidor).\n\nNada foi alterado. Verifique a internet e tente abrir de novo em instantes.' + (_motivoFalha ? '\n\nDetalhe técnico: ' + _motivoFalha : ''));
     return;
   }
 

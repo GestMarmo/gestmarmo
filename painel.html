@@ -258,7 +258,7 @@ const PLANOS = { teste: 'Teste grátis', basico: 'Básico', avancado: 'Avançado
 
 let sb = null, modoPrimeiro = false;
 let DADOS = { empresas: [], usuarios: [], convites: [], pagamentos: [], equipe: [], ia: [] }, SOU_DONO = false, ERRO_FIN = '';
-function SB() { if (!sb) sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY); return sb; }
+function SB() { if (!sb) sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { storageKey: 'gestmarmo-painel-auth' } }); return sb; }
 const $ = id => document.getElementById(id);
 const v = id => ($(id) ? $(id).value.trim() : '');
 function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
