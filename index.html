@@ -3059,6 +3059,103 @@ IA_EXEC.clientes = function (a, D) {
   return { pedidos_encontrados: linhas.length, vendidos: v.length, total_vendido: iaR2(v.reduce(function (s, l) { return s + l.valor; }, 0)), total_recebido: iaR2(v.reduce(function (s, l) { return s + l.recebido; }, 0)), pedidos: linhas.slice(0, 40) };
 };
 
+// ── ANÁLISE LIVRE ──────────────────────────────────────────────
+// Para perguntas que nenhuma consulta pronta cobre (cruzamentos, taxas, rankings...), a IA escreve
+// um pequeno cálculo em JavaScript. Ele roda isolado num "worker" sem acesso à internet, ao login
+// ou à tela: só enxerga uma cópia dos dados da marmoraria e devolve o resultado.
+function iaDataISO(v) { return v ? String(v).substring(0, 10) : null; }
+function iaSemFotos(obj) {
+  var out = {};
+  Object.keys(obj || {}).forEach(function (k) {
+    var v = obj[k];
+    if (typeof v === 'string' && v.length > 400) return;          // fotos em base64, textos enormes
+    if (Array.isArray(v) && v.some(function (x) { return typeof x === 'string' && x.length > 200; })) return; // listas de fotos
+    out[k.toLowerCase()] = v;
+  });
+  return out;
+}
+function iaMontarBase(D) {
+  if (D._base) return D._base;
+  var vend = {}; iaVendidos(D).forEach(function (v) { vend[v.id] = v; });
+  var orcPorPedido = {}; (D.orcRows || []).forEach(function (r) { if (r.pedido_id && !orcPorPedido[r.pedido_id]) orcPorPedido[r.pedido_id] = r; });
+  var medPorPedido = {}; (D.medicoes || []).forEach(function (m) { var p = m.Pedido_id || m.pedido_id; if (p) medPorPedido[String(p)] = m; });
+  var perdas = {}; (D.retornos || []).forEach(function (r) { if (r.resultado === 'perdido') perdas[r.pedido_id] = r; });
+  var pedidos = (D.ords || []).filter(function (o) { return !o.ref_fechado; }).map(function (o) {
+    var row = orcPorPedido[o.id], dados = row && row.dados || null, itens = dados && Array.isArray(dados.itens) ? dados.itens : [];
+    var v = vend[o.id], m2 = v ? v.m2 : 0, mats = v ? v.mats : {};
+    if (!v) itens.forEach(function (it) { var a = calcAreaTotalItem(it) || 0; if (!(a > 0)) return; var p = it.pedraId ? resolverPedra(D.pedras || [], it) : null; var n = p && p.nome ? p.nome : 'Sem material definido'; mats[n] = (mats[n] || 0) + a; m2 += a; });
+    var valor = iaNum(o.valor);
+    if (!(valor > 0) && itens.length) { try { valor = resolverTotalOrcamento(JSON.parse(JSON.stringify(dados))).totalGeral || 0; } catch (e) {} }
+    var hist = Array.isArray(o.history) ? o.history : [];
+    var med = medPorPedido[o.id];
+    var fu = Array.isArray(o.followups) ? o.followups : [];
+    var pm = {}; Object.keys(mats).forEach(function (n) { pm[n] = iaR2(mats[n]); });
+    return { id: o.id, cliente: o.cliente || '', telefone: o.telefone || '', endereco: o.endereco || '', etapa: o.stage, valor: iaR2(valor),
+      vendido: !!v, vendido_em: v ? v.dt : null, vendedor: o.vendedor || o.responsavel || '', origem: o.origem || '', peca: o.peca || '', material: o.material || '',
+      criado_em: iaDataISO(o.created_at), data_entrega: o.dataentrega || null, entregue_em: o.data_entregue || null, urgente: o.urgente === 'sim' || o.urgente === true,
+      teve_medicao: !!med || hist.some(function (h) { return h && h.stage === 'medicao'; }), medicao_data: med ? (med.Data || med.data || null) : null,
+      perdido: !!perdas[o.id], motivo_perda: perdas[o.id] ? (perdas[o.id].motivo || '') : null,
+      orcamento_enviado_em: dados && dados.enviadoEm ? iaDataISO(dados.enviadoEm) : null, vezes_enviado: dados && Array.isArray(dados.envios) ? dados.envios.length : 0,
+      m2: iaR2(m2), m2_por_material: pm, itens: itens.slice(0, 15).map(function (it) { return { nome: it.nome || '', ambiente: it.ambiente || '', entrega: it.tipoEntrega || '' }; }),
+      contatos_registrados: fu.length, ultimo_contato: fu.length ? (fu[fu.length - 1].data || null) : null,
+      responsavel_corte: o.responsavel_corte || '', responsavel_acabamento: o.responsavel_acabamento || '', responsavel_instalacao: o.responsavel_instalacao || '',
+      historico_etapas: hist.map(function (h) { return { etapa: h.stage, data: h.date }; }) };
+  });
+  D._base = {
+    hoje: D.hoje, empresa: gmEmpresaNome(),
+    pedidos: pedidos,
+    medicoes: (D.medicoes || []).map(iaSemFotos),
+    financeiro: (D.trns || []).map(function (t) { return { data: t.data, tipo: t.tipo, valor: iaR2(parseFloat(t.valor) || 0), descricao: t.descricao || '', categoria: t.categoria || '', banco: t.banco || '', pedido_id: t.pedido_id || null, transferencia_entre_bancos: iaEhTransferencia(t) }; }),
+    contas_pagar: (D.contasPagar || []).map(function (c) { return { vencimento: c.vencimento || null, descricao: c.descricao || '', valor: iaR2(parseFloat(c.valor) || 0), fornecedor: c.fornecedor || '', categoria: c.categoria || '', status: c.status }; }),
+    contas_receber_pendentes: (D.contasReceber || []).map(function (c) { return { cliente: c.cliente, descricao: c.descricao, valor: iaR2(parseFloat(c.valor) || 0), vencimento: c.vencimento || null, pedido_id: c.pedido_id || null }; }),
+    retornos: (D.retornos || []).map(function (r) { return { pedido_id: r.pedido_id, tipo: r.tipo, etapa: r.etapa, resultado: r.resultado, motivo: r.motivo || '', data: iaDataISO(r.criado_em) }; }),
+    chapas_estoque: (D.estoque || []).map(function (c) { var p = (D.pedras || []).find(function (x) { return x.id === c.materialId; }); return { material: p ? p.nome : '', status: c.status }; }),
+    equipe: (D.equipe || []).map(function (u) { return { nome: u.nome, perfil: u.perfil, ativo: u.ativo !== false }; })
+  };
+  return D._base;
+}
+var IA_WORKER_SRC = [
+  '(function(){var b=["fetch","XMLHttpRequest","WebSocket","EventSource","importScripts","Worker","SharedWorker","WebTransport","indexedDB","caches","BroadcastChannel","Request","navigator","location"];',
+  'for(var o=self;o;o=Object.getPrototypeOf(o)){b.forEach(function(n){try{Object.defineProperty(o,n,{value:undefined,writable:false,configurable:false});}catch(e){}});}})();',
+  'self.onmessage=function(ev){var r;try{var fn=new Function("dados","\\"use strict\\";\\n"+ev.data.codigo);var res=fn(ev.data.dados);',
+  'var s=JSON.stringify(res===undefined?null:res);r={ok:true,json:s};}catch(e){r={ok:false,erro:String(e&&e.message||e)};}self.postMessage(r);};'
+].join('\n');
+function iaRodarCodigo(codigo, base) {
+  return new Promise(function (resolve) {
+    var url = URL.createObjectURL(new Blob([IA_WORKER_SRC], { type: 'text/javascript' }));
+    var w = new Worker(url), fim = false;
+    var t = setTimeout(function () { if (fim) return; fim = true; w.terminate(); URL.revokeObjectURL(url); resolve({ ok: false, erro: 'o cálculo demorou demais (mais de 8 segundos) e foi interrompido; simplifique' }); }, 8000);
+    w.onmessage = function (ev) { if (fim) return; fim = true; clearTimeout(t); w.terminate(); URL.revokeObjectURL(url); resolve(ev.data); };
+    w.onerror = function (ev) { if (fim) return; fim = true; clearTimeout(t); w.terminate(); URL.revokeObjectURL(url); resolve({ ok: false, erro: (ev && ev.message) || 'erro no cálculo' }); };
+    w.postMessage({ codigo: String(codigo || ''), dados: base });
+  });
+}
+async function iaAnaliseLivre(args, D) {
+  var falhas = ['orcRows', 'trns', 'medicoes'].filter(function (k) { return D.falhou && D.falhou[k]; });
+  var base;
+  try { base = iaMontarBase(D); } catch (e) { return JSON.stringify({ erro: 'falha ao preparar os dados: ' + (e && e.message || e) }); }
+  var r = await iaRodarCodigo(args && args.codigo, base);
+  if (!r || !r.ok) return JSON.stringify({ erro: 'o cálculo deu erro: ' + (r && r.erro) + '. Corrija o código e tente de novo.' });
+  var s = r.json || 'null';
+  if (s.length > 30000) s = s.slice(0, 30000) + ' ...[RESULTADO CORTADO: devolva só os números e listas curtas]';
+  if (falhas.length) s = JSON.stringify({ aviso: 'Algumas fontes não carregaram (' + falhas.join(', ') + '); os números podem estar incompletos.', resultado: JSON.parse(r.json || 'null') });
+  return s;
+}
+var IA_TOOL_LIVRE = { name: 'analise_livre',
+  description: 'Calcula QUALQUER coisa com os dados da marmoraria escrevendo o corpo de uma função JavaScript que recebe `dados` e faz `return` de um objeto PEQUENO com os números (e no máximo listas curtas). Use quando nenhuma outra ferramenta responde exatamente: cruzamentos (ex.: vendas de clientes que tiveram medição e taxa de conversão), taxas, médias, prazos, rankings, comparações entre períodos, por bairro, por origem, por motivo de perda etc. Sem acesso à internet; só JavaScript puro (sem await/fetch).\n'
+    + 'Estrutura de `dados` (datas no formato AAAA-MM-DD):\n'
+    + '- hoje, empresa\n'
+    + '- pedidos[]: {id, cliente, telefone, endereco, etapa (aguardando|negociacao|fechado|corte|acabamento|pronto|entregue), valor (R$, do pedido ou do orçamento), vendido (bool = pedido fechado), vendido_em, vendedor, origem, peca, material, criado_em, data_entrega, entregue_em, urgente, teve_medicao (bool: o medidor foi ao local), medicao_data, perdido (bool: marcado como venda perdida nos Retornos), motivo_perda, orcamento_enviado_em, vezes_enviado, m2, m2_por_material {material: m2}, itens[{nome, ambiente, entrega}], contatos_registrados, ultimo_contato, responsavel_corte, responsavel_acabamento, responsavel_instalacao, historico_etapas[{etapa, data (dd/mm, sem ano)}]}\n'
+    + '- medicoes[]: agenda do medidor, campos em minúsculas: {id, cliente, data, horario, endereco, numero, bairro, cidade, telefone, status (pendente|concluido|revisitar|cancelado), pedido_id (pedido criado na medição), obs, ...}\n'
+    + '- financeiro[]: {data, tipo (entrada|saida), valor, descricao, categoria, banco, pedido_id, transferencia_entre_bancos (bool; ignore nos totais)}\n'
+    + '- contas_pagar[]: {vencimento, descricao, valor, fornecedor, categoria, status (pendente|pago)}\n'
+    + '- contas_receber_pendentes[]: {cliente, descricao, valor, vencimento, pedido_id}\n'
+    + '- retornos[]: contatos de follow-up {pedido_id, tipo (retorno|posvenda|reoferta), etapa, resultado, motivo, data}\n'
+    + '- chapas_estoque[]: {material, status (disponivel|reservada|usada)}\n'
+    + '- equipe[]: {nome, perfil, ativo}\n'
+    + 'Exemplo: const g=dados.pedidos.filter(p=>p.teve_medicao&&p.criado_em>="2026-01-01"); const v=g.filter(p=>p.vendido); return {com_medicao:g.length, vendidos:v.length, taxa_conversao_pct:g.length?Math.round(v.length/g.length*1000)/10:0, valor_vendido:v.reduce((s,p)=>s+p.valor,0)};',
+  input_schema: { type: 'object', properties: { codigo: { type: 'string', description: 'corpo da função JavaScript; deve terminar com return {...}' }, objetivo: { type: 'string', description: 'em uma frase, o que está sendo calculado' } }, required: ['codigo'] } };
+
 var IA_DATAS = { type: 'string', description: 'Data no formato AAAA-MM-DD' };
 var IA_TOOLS = [
   { name: 'pedidos', description: 'Lista pedidos (Kanban) com cliente, etapa, valor, vendedor, origem, datas. Use para "quais pedidos", "pedidos em corte", "pedido do cliente X", pedidos criados ou vendidos num período.',
@@ -3077,7 +3174,8 @@ var IA_TOOLS = [
   { name: 'comissoes', description: 'Comissão dos vendedores sobre vendas fechadas no período.', input_schema: { type: 'object', properties: { de: IA_DATAS, ate: IA_DATAS } } },
   { name: 'agenda', description: 'Medições agendadas e entregas/instalações previstas num período.', input_schema: { type: 'object', properties: { de: IA_DATAS, ate: IA_DATAS } } },
   { name: 'ponto_equilibrio', description: 'Ponto de equilíbrio do mês: custo fixo mensal x vendido, quanto falta, entradas e saídas do mês.', input_schema: { type: 'object', properties: { mes: { type: 'string', description: 'AAAA-MM; padrão = mês atual' } } } },
-  { name: 'clientes', description: 'Histórico de um cliente: pedidos, total vendido, recebido e m².', input_schema: { type: 'object', properties: { nome: { type: 'string', description: 'parte do nome do cliente' } }, required: ['nome'] } }
+  { name: 'clientes', description: 'Histórico de um cliente: pedidos, total vendido, recebido e m².', input_schema: { type: 'object', properties: { nome: { type: 'string', description: 'parte do nome do cliente' } }, required: ['nome'] } },
+  IA_TOOL_LIVRE
 ];
 var IA_PRECISA = { financeiro: ['trns'], saldos_bancos: ['trns', 'cfgSaldo'], a_receber: ['trns'], ponto_equilibrio: ['trns'], clientes: ['trns'], vendas: ['orcs'], pedidos: ['orcs'], comissoes: ['orcs'], orcamentos_em_aberto: ['orcRows'], agenda: ['medicoes'] };
 
@@ -3106,7 +3204,9 @@ async function iaCarregarDados() {
     }),
     tentar(['cfgSaldo'], async function () { var r = await sb.from('configuracoes').select('*').in('chave', gmChavesSaldo()); if (r.error) throw r.error; D.cfgSaldo = r.data || []; }),
     tentar(['medicoes'], async function () { D.medicoes = await getMedicoes(); }),
-    tentar([], async function () { var r = await sb.from('contas_receber').select('*').eq('status', 'pendente'); D.contasReceber = r.error ? [] : (r.data || []); })
+    tentar([], async function () { var r = await sb.from('contas_receber').select('*').eq('status', 'pendente'); D.contasReceber = r.error ? [] : (r.data || []); }),
+    tentar([], async function () { var r = await sb.from('retornos').select('pedido_id,tipo,etapa,resultado,motivo,criado_em').order('criado_em', { ascending: false }).limit(5000); D.retornos = r.error ? (typeof RETORNOS !== 'undefined' ? RETORNOS : []) : (r.data || []); }),
+    tentar([], async function () { var r = await sb.from('usuarios').select('nome,perfil,ativo'); D.equipe = r.error ? [] : (r.data || []); })
   ]);
   try { D.pedras = getPedrasCadastradas(); D.estoque = getEstoque(); D.contasPagar = getContasPagar(); D.comissaoCfg = getComissaoConfig(); D.gastosCfg = JSON.parse(localStorage.getItem('mf_gastos_config') || '{}'); } catch (e) {}
   D.trns = D.trns || []; D.orcs = D.orcs || []; D.orcRows = D.orcRows || []; D.cfgSaldo = D.cfgSaldo || []; D.medicoes = D.medicoes || []; D.contasReceber = D.contasReceber || [];
@@ -3136,6 +3236,10 @@ function iaPromptSistema(hoje) {
     + '- Use APENAS números devolvidos pelas ferramentas. Não invente nem estime. Se a ferramenta devolver erro, aviso ou "pedidos_sem_m2", diga isso claramente.\n'
     + '- "Vendido" = pedido fechado; a data da venda é o dia em que foi movido para Pedido Fechado. Transferências entre bancos não são receita nem despesa.\n'
     + '- Se pedirem uma lista longa, mostre tudo que a ferramenta devolveu (em tabela quando ajudar) e avise se houve corte.\n'
+    + '- Se nenhuma ferramenta pronta responder EXATAMENTE (cruzamentos, taxas de conversão, médias, prazos, rankings, comparações, por bairro/origem/motivo), use analise_livre. Nunca diga que não dá para responder sem antes tentar analise_livre.\n'
+    + '- Ao usar analise_livre, diga em uma frase o critério usado (ex.: "considerei os pedidos criados de janeiro até hoje que tiveram medição"). Se a pergunta não disser o período, use os últimos 12 meses e avise.\n'
+    + '- Se o dado realmente não é registrado no sistema, explique o que falta e como a marmoraria pode passar a registrar.\n'
+    + '- Escreva para o dono da marmoraria: frases curtas, sem termos técnicos, sem mostrar código. Pode usar tabelas simples. Termine, quando fizer sentido, com uma observação prática.\n'
     + '- Se a pergunta for geral (não depender de dados), responda direto, sem ferramenta.';
 }
 
@@ -3145,9 +3249,9 @@ async function iaResponderComFerramentas(texto, historico, aoStatus) {
   if (!WORKER_URL) throw new Error('A IA ainda não foi ativada para a sua marmoraria.');
   var hoje = iaHojeLocal(), D = null;
   var messages = (historico || []).map(function (h) { return { role: h.role, content: h.content }; }).concat([{ role: 'user', content: texto }]);
-  for (var passo = 0; passo < 8; passo++) {
+  for (var passo = 0; passo < 10; passo++) {
     var resp = await fetch(WORKER_URL, { method: 'POST', headers: await gmIaHeaders(),
-      body: JSON.stringify({ model: 'claude-sonnet-5-5', max_tokens: 2500, system: iaPromptSistema(hoje), tools: IA_TOOLS, messages: messages }) });
+      body: JSON.stringify({ model: 'claude-sonnet-5-5', max_tokens: 3000, system: iaPromptSistema(hoje), tools: IA_TOOLS, messages: messages }) });
     var data = null; try { data = await resp.json(); } catch (e) {}
     if (!resp.ok || !data || data.type === 'error' || data.error) {
       var er = new Error('IA: ' + (data && data.error && data.error.message ? data.error.message : 'status ' + resp.status));
@@ -3160,7 +3264,11 @@ async function iaResponderComFerramentas(texto, historico, aoStatus) {
       messages.push({ role: 'assistant', content: data.content });
       if (!D) { if (aoStatus) aoStatus('Consultando os dados...'); D = await iaCarregarDados(); }
       var resultados = [];
-      (data.content || []).forEach(function (b) { if (b.type === 'tool_use') resultados.push({ type: 'tool_result', tool_use_id: b.id, content: iaExecutarFerramenta(b.name, b.input, D) }); });
+      for (var bi = 0; bi < (data.content || []).length; bi++) {
+        var b = data.content[bi]; if (b.type !== 'tool_use') continue;
+        var conteudo = b.name === 'analise_livre' ? await iaAnaliseLivre(b.input, D) : iaExecutarFerramenta(b.name, b.input, D);
+        resultados.push({ type: 'tool_result', tool_use_id: b.id, content: conteudo });
+      }
       messages.push({ role: 'user', content: resultados });
       if (aoStatus) aoStatus('Analisando...');
       continue;
