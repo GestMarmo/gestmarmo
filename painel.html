@@ -165,11 +165,12 @@ main{max-width:1180px;margin:0 auto;padding:24px 20px 60px;}
           <div><label class="rot" for="n-nome">Nome da marmoraria</label><input id="n-nome" placeholder="Marmoraria Silva"></div>
           <div><label class="rot" for="n-admin">Nome do administrador</label><input id="n-admin" placeholder="João"></div>
           <div><label class="rot" for="n-email">E-mail do administrador</label><input id="n-email" type="email" placeholder="joao@gmail.com"></div>
-          <div><label class="rot" for="n-plano">Plano</label><select id="n-plano"><option value="teste">Teste grátis</option><option value="basico">Básico</option><option value="avancado">Avançado</option></select></div>
+          <div><label class="rot" for="n-plano">Plano</label><select id="n-plano" onchange="rotuloVenc()"><option value="teste">Teste grátis</option><option value="basico">Básico</option><option value="avancado">Avançado</option></select></div>
           <div><label class="rot" for="n-valor">Mensalidade (R$)</label><input id="n-valor" type="number" min="0" step="0.01" placeholder="0,00"></div>
           <div><label class="rot" for="n-dia">Dia do vencimento</label><input id="n-dia" type="number" min="1" max="31" placeholder="10"></div>
-          <div><label class="rot" for="n-pago">1º vencimento / fim do teste</label><input id="n-pago" type="date"></div>
+          <div><label class="rot" for="n-pago" id="n-pago-rot">Fim do teste</label><input id="n-pago" type="date"></div>
         </div>
+        <div class="ajuda" id="n-pago-ajuda" style="margin-top:8px;">No teste grátis, é o último dia de uso liberado. Depois disso o painel mostra "TESTE VENCIDO".</div>
         <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;">
           <button class="btn btn-verde" onclick="criar()">Criar marmoraria</button>
           <button class="btn b2" onclick="abrirNova(false)">Cancelar</button>
@@ -346,6 +347,13 @@ async function carregar() {
 function desenharTudo() { desenharResumo(); desenharLista(); desenharFinanceiro(); desenharEquipe(); }
 function nomeEmpresa(id) { const e = DADOS.empresas.find(x => x.id === id); return e ? e.nome : '—'; }
 function diasEntre(a, b) { return Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 86400000); }
+function rotuloVenc() {
+  const p = document.getElementById('n-plano').value;
+  document.getElementById('n-pago-rot').textContent = p === 'teste' ? 'Fim do teste' : '1º vencimento (pago até)';
+  document.getElementById('n-pago-ajuda').textContent = p === 'teste'
+    ? 'No teste grátis, é o último dia de uso liberado. Depois disso o painel mostra "TESTE VENCIDO".'
+    : 'Data da primeira mensalidade. Se passar dela sem pagamento registrado, o painel mostra "ATRASADA". Deixe vazio (e a mensalidade vazia) para uma marmoraria que não paga, como a sua própria.';
+}
 function situacao(e) {
   if (!e.ativa) return { cod: 'blq', txt: 'BLOQUEADA', cls: 'c-blq' };
   const hoje = hojeISO();
