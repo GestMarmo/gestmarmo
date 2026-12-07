@@ -377,11 +377,14 @@
     /* Header fixo */
     #orc-header-top { flex-direction: column !important; align-items: stretch !important; gap: 6px !important; padding: 8px 10px !important; }
     #orc-header-top > div:first-child { font-size: 12px !important; }
-    #orc-header-top > div:nth-child(2) { display: flex !important; overflow-x: auto !important; gap: 5px !important; flex-wrap: nowrap !important; -webkit-overflow-scrolling: touch; }
-    #hdr-custo-wrap, #hdr-valor-wrap, #hdr-margem-wrap, #hdr-llh-wrap { flex-shrink: 0 !important; padding: 4px 8px !important; min-width: 70px !important; }
+    #orc-header-top > div:nth-child(2) { display: flex !important; overflow: visible !important; gap: 6px !important; flex-wrap: wrap !important; }
+    #hdr-custo-wrap, #hdr-valor-wrap, #hdr-margem-wrap, #hdr-llh-wrap { flex: 1 1 calc(25% - 6px) !important; min-width: 0 !important; padding: 4px 6px !important; text-align: center !important; }
+    #orc-header-top .orc-b-env, #orc-header-top #hdr-btn-fechar { order: 5; flex: 1 1 calc(50% - 6px) !important; justify-content: center !important; min-height: 44px !important; font-size: 13px !important; }
+    #orc-header-top .orc-b-sal { order: 6; flex: 1 1 auto !important; min-height: 40px !important; }
+    #orc-header-top .orc-hdr-ico { order: 7; }
     #hdr-custo, #hdr-llh { font-size: 11px !important; }
     #hdr-valor, #hdr-margem { font-size: 12px !important; }
-    #orc-header-top button { flex-shrink: 0 !important; padding: 7px 10px !important; font-size: 11px !important; white-space: nowrap !important; }
+    #orc-header-top button { flex-shrink: 0 !important; padding: 7px 10px !important; font-size: 12px !important; white-space: nowrap !important; }
 
     /* Área de conteúdo */
     #orcamento-pedido-content > div > div[style*="max-width:1300px"] { padding: 8px !important; max-width: 100% !important; }
@@ -724,6 +727,13 @@
   .orc-btn-simular svg{color:#34D399;}
   .orc-btn-simular:hover{background:#1E293B;}
   @media (max-width:768px){ .orc-btn-simular{right:16px;bottom:16px;padding:12px 18px;} }
+  /* Celular: campos do orçamento em 2 colunas (cliente e endereço na linha inteira) */
+  @media (max-width:768px){
+    #orc-campos-header,#orc-campos-linha2{grid-template-columns:minmax(0,1fr) minmax(0,1fr) !important;}
+    #orc-campos-header > div:first-child,#orc-campos-header > div:nth-child(3){grid-column:1/-1;}
+    #orc-campos-linha2 > div:nth-child(3){grid-column:1/-1;}
+    #orc-campos-linha4{grid-template-columns:minmax(0,1fr) !important;}
+  }
   #sidebar{overflow:hidden;display:flex;flex-direction:column;}
   #sidebar-nav{flex:1 1 auto;min-height:0;overflow-x:hidden;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#334155 transparent;}
   #sidebar-nav::-webkit-scrollbar{width:6px;} #sidebar-nav::-webkit-scrollbar-thumb{background:#334155;border-radius:3px;}
@@ -1307,7 +1317,7 @@ function toggleFiltroAv() {
 <div class="notif" id="notif"></div>
 
 <script>
-const MF_VERSAO = '01/12 · GestMarmo 0.3 (bancos e configurações por marmoraria)'; // conferir em cada aparelho se já está com o arquivo novo
+const MF_VERSAO = '07/12 · GestMarmo 0.4 (RH, contracheques e aviso de nova versão)'; // conferir em cada aparelho se já está com o arquivo novo
 // Código curto deste aparelho/navegador (ex.: #A3F9). Fica guardado no navegador e aparece na lateral do
 // sistema, nos erros registrados e em cada orçamento gravado — assim sabemos QUAL aparelho fez o quê.
 function mfAparelho() {
@@ -1509,9 +1519,9 @@ function aplicarEstilosMobile() {
   if (ot) {
     ot.style.flexDirection = 'column';
     ot.style.padding = '8px 10px';
-    // botões: scroll horizontal
-    const btns = ot.querySelector('div:last-child');
-    if (btns) { btns.style.overflowX='auto'; btns.style.flexWrap='nowrap'; }
+    // botões: quebram em linhas (Enviar e Fechar sempre visíveis)
+    const btns = ot.querySelector(':scope > div:last-child');
+    if (btns) { btns.style.overflowX='visible'; btns.style.flexWrap='wrap'; }
   }
 
   // ORÇAMENTO - max-width container
@@ -6930,6 +6940,29 @@ document.addEventListener('focusout', function(e) {
 let _realtimeChannel = null;
 
 var _rtPendente = null, _rtTimer = null, _pollAssinatura = null, _pollLeveFalhas = 0, _pollUltimaCompleta = 0;
+// ── Aviso de versão nova: confere de tempos em tempos se o arquivo do site mudou ──
+// Não recarrega sozinho (para não perder um orçamento sendo digitado): mostra um aviso com botão.
+var _gmVersaoAvisada = false;
+async function gmConferirVersaoNova() {
+  if (_gmVersaoAvisada || !/^https?:/.test(location.protocol)) return;
+  try {
+    var r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) return;
+    var m = (await r.text()).match(/const MF_VERSAO = '([^']+)'/);
+    if (!m || m[1] === MF_VERSAO) return;
+    _gmVersaoAvisada = true;
+    var b = document.createElement('div');
+    b.id = 'gm-versao-nova'; b.setAttribute('role', 'status');
+    b.style.cssText = 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:100002;background:#0F172A;color:#fff;border-radius:14px;padding:12px 14px 12px 18px;display:flex;align-items:center;gap:14px;box-shadow:0 12px 30px rgba(15,23,42,.35);font:500 14px Inter,system-ui,sans-serif;max-width:calc(100% - 24px);flex-wrap:wrap;';
+    b.innerHTML = '<span>Tem uma versão nova do GestMarmo.</span><button type="button" style="min-height:40px;border:0;border-radius:10px;background:#10A36B;color:#fff;font:700 14px Inter,system-ui,sans-serif;padding:0 16px;cursor:pointer;">Atualizar agora</button><button type="button" aria-label="Depois" style="min-height:40px;border:0;background:transparent;color:#CBD5E1;font:600 13px Inter,system-ui,sans-serif;cursor:pointer;">Depois</button>';
+    b.children[1].onclick = function () { if (typeof salvarOrcamentoPedido === 'function' && document.getElementById('panel-orcamento-pedido')?.classList.contains('active')) { try { salvarOrcamentoPedido(true); } catch (e) {} } setTimeout(function () { location.reload(); }, 400); };
+    b.children[2].onclick = function () { b.remove(); setTimeout(function () { _gmVersaoAvisada = false; }, 30 * 60 * 1000); };
+    document.body.appendChild(b);
+  } catch (e) {}
+}
+setInterval(gmConferirVersaoNova, 5 * 60 * 1000);
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') gmConferirVersaoNova(); });
+
 function iniciarAutoRefresh() {
   if (_realtimeChannel) return;
   try { agendarMigracaoFotosAuto(); } catch(e) {}
@@ -13879,8 +13912,8 @@ function renderTelaOrcamentoPedido(order) {
         </div>
         <button onclick="abrirVersoesOrcamento()" class="orc-hdr-ico" title="Versões salvas deste orçamento" aria-label="Versões"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg></button>
         <button onclick="limparOrcamentoAtual()" class="orc-hdr-ico" title="Limpar: apagar todo o orçamento e começar do zero" aria-label="Limpar orçamento"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg></button>
-        <button onclick="enviarOrcamento()" title="Salva, abre o PDF e marca o orçamento como enviado ao cliente" style="background:#047857;color:white;border:none;padding:9px 18px;border-radius:6px;cursor:pointer;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:8px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7Z"/></svg>Enviar orçamento</button>
-        <button onclick="salvarOrcamentoPedido()" style="background:transparent;color:white;border:1px solid #475569;padding:9px 18px;border-radius:6px;cursor:pointer;font-size:13px;font-weight:600;">Salvar</button>
+        <button class="orc-b-env" onclick="enviarOrcamento()" title="Salva, abre o PDF e marca o orçamento como enviado ao cliente" style="background:#047857;color:white;border:none;padding:9px 18px;border-radius:6px;cursor:pointer;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:8px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7Z"/></svg>Enviar orçamento</button>
+        <button class="orc-b-sal" onclick="salvarOrcamentoPedido()" style="background:transparent;color:white;border:1px solid #475569;padding:9px 18px;border-radius:6px;cursor:pointer;font-size:13px;font-weight:600;">Salvar</button>
         <button id="hdr-btn-fechar" onclick="if(this.dataset.vazio==='1'){showNotif('Preencha o orçamento (pedra e medidas) antes de fechar o pedido','error');return;} salvarEFecharPedido()" data-vazio="${totalGeral>0?'0':'1'}" title="${totalGeral>0?'Cliente aprovou: fechar o pedido':'Preencha o orçamento (pedra e medidas) para poder fechar o pedido'}" style="background:#F59E0B;color:#0F172A;border:none;padding:9px 18px;border-radius:6px;cursor:pointer;font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:8px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Fechar pedido</button>
       </div>
     </div>
