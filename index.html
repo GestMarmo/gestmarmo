@@ -626,6 +626,30 @@
   .gm-bloq-tag{display:inline-block;margin:18px 0 8px;background:#FEF3C7;color:#92400E;font-weight:700;font-size:13px;padding:6px 14px;border-radius:99px;}
   .gm-bloq-card .gm-bloq-sub{font-size:13px;color:#64748B;}
   .ia-uso{font-size:12px;color:#64748B;font-weight:500;align-self:flex-end;} .ia-uso-alerta{color:#B45309;font-weight:600;}
+  /* ── Tutorial ── */
+  .gm-bv-box{background:#FFFFFF;border-radius:22px;width:600px;max-width:100%;max-height:92vh;overflow:auto;box-shadow:0 40px 90px rgba(15,23,42,.4);}
+  .gm-bv-top{background:#0F172A;color:#FFFFFF;padding:28px 32px 24px;} .gm-bv-logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;color:#10A36B;} .gm-bv-logo span{color:#FFFFFF;}
+  .gm-bv-top h2{margin:18px 0 0;font-family:'Space Grotesk',Inter,sans-serif;font-size:30px;line-height:1.1;} .gm-bv-top p{margin:8px 0 0;font-size:15px;line-height:1.5;color:#CBD5E1;}
+  .gm-bv-corpo{padding:22px 32px 26px;display:flex;flex-direction:column;gap:16px;}
+  .gm-bv-nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;} .gm-bv-nums>div{background:#F8FAFC;border-radius:14px;padding:14px;} .gm-bv-nums b{display:block;font-family:'Space Grotesk',Inter,sans-serif;font-size:22px;color:#047857;} .gm-bv-nums span{font-size:13px;color:#475569;}
+  #gm-tour-spot{position:fixed;border-radius:12px;box-shadow:0 0 0 4px #34D399,0 0 0 9999px rgba(15,23,42,.62);z-index:100003;pointer-events:none;transition:all .2s ease;}
+  #gm-tour-box{position:fixed;z-index:100004;width:380px;max-width:calc(100vw - 24px);box-sizing:border-box;background:#FFFFFF;color:#0F172A;border-radius:18px;padding:16px 20px 18px;box-shadow:0 24px 60px rgba(15,23,42,.35);font-family:Inter,system-ui,sans-serif;}
+  #gm-tour-box.gm-tour-cel{left:12px;right:12px;bottom:12px;top:auto;width:auto;}
+  .gm-tour-cab{display:flex;justify-content:space-between;align-items:center;} .gm-tour-cab span{font-size:12px;font-weight:700;letter-spacing:.08em;color:#047857;}
+  .gm-tour-pular{border:0;background:transparent;color:#64748B;font:600 13px Inter,system-ui,sans-serif;cursor:pointer;min-height:40px;padding:0 4px;}
+  #gm-tour-box h2{margin:2px 0 0;font-family:'Space Grotesk',Inter,sans-serif;font-size:21px;line-height:1.2;} #gm-tour-box p{margin:8px 0 0;font-size:15px;line-height:1.5;color:#334155;}
+  .gm-tour-pe{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:16px;flex-wrap:wrap;} .gm-tour-pe .rt-btn{min-height:44px;}
+  .gm-tour-dots{display:flex;gap:5px;} .gm-tour-dots span{width:8px;height:8px;border-radius:8px;background:#CBD5E1;} .gm-tour-dots span.on{width:20px;background:#059669;}
+  .gm-pp{background:#FFFFFF;border:1px solid #E2E8F0;border-radius:18px;padding:18px 22px;margin:0 0 16px;box-shadow:0 10px 30px rgba(15,23,42,.05);}
+  .gm-pp-h{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px;} .gm-pp-h h2{margin:2px 0 0;font-family:'Space Grotesk',Inter,sans-serif;font-size:22px;color:#0F172A;}
+  .gm-pp-k{font-size:12px;font-weight:700;letter-spacing:.08em;color:#047857;}
+  .gm-pp-prog{text-align:right;} .gm-pp-prog b{font-family:'Space Grotesk',Inter,sans-serif;font-size:26px;color:#047857;} .gm-pp-barra{width:190px;height:10px;border-radius:10px;background:#E2E8F0;margin:4px 0 2px auto;overflow:hidden;} .gm-pp-barra>div{height:10px;background:#059669;border-radius:10px;}
+  .gm-pp-lista{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;}
+  .gm-pp-lista li{border:1px solid #E2E8F0;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:7px;} .gm-pp-lista li b{font-size:14.5px;color:#0F172A;} .gm-pp-d{font-size:13px;color:#475569;line-height:1.45;} .gm-pp-lista li .rt-btn{margin-top:auto;justify-content:center;}
+  .gm-pp-lista li.ok{border-color:#A7F3D0;background:#ECFDF5;} .gm-pp-lista li.ok .gm-pp-d{color:#065F46;} .gm-pp-lista li.prox{border:2px solid #059669;padding:13px;}
+  .gm-pp-n{width:30px;height:30px;border-radius:50%;border:2px solid #CBD5E1;color:#64748B;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;box-sizing:border-box;} li.ok .gm-pp-n{background:#059669;border-color:#059669;color:#FFFFFF;} li.prox .gm-pp-n{border-color:#059669;color:#047857;}
+  .gm-pp-ok{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;border-color:#A7F3D0;background:#ECFDF5;color:#065F46;font-size:14px;}
+  .gm-pp-mini{margin:0 0 10px;}
   /* ── RH ── */
   .rt-ok{background:#ECFDF5;color:#047857;}
   .rh-top{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:flex-end;margin-bottom:18px;}
@@ -900,6 +924,7 @@
   </div>
   <div class="content">
     <div class="panel active" id="panel-kanban">
+      <div id="gm-pp"></div>
       <div class="kanban-header">
         <h1 id="kanban-titulo" class="gm-titulo-pagina">Comercial<span>Orçamentos, negociações e pedidos fechados</span></h1>
         <div style="display:none;">
@@ -1319,7 +1344,7 @@ function toggleFiltroAv() {
 <div class="notif" id="notif"></div>
 
 <script>
-const MF_VERSAO = '07/12 · GestMarmo 0.5 (RH: férias)'; // conferir em cada aparelho se já está com o arquivo novo
+const MF_VERSAO = '07/12 · GestMarmo 0.6 (tutorial e primeiros passos)'; // conferir em cada aparelho se já está com o arquivo novo
 // Código curto deste aparelho/navegador (ex.: #A3F9). Fica guardado no navegador e aparece na lateral do
 // sistema, nos erros registrados e em cada orçamento gravado — assim sabemos QUAL aparelho fez o quê.
 function mfAparelho() {
@@ -2614,7 +2639,7 @@ function toggleSidebar() {
   }
 }
 
-const GM_ICONES = {camera:'<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/>',rh:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2.5"/><path d="M5.5 16a3.5 3.5 0 0 1 7 0M15 9h3M15 13h3"/>',cadeado:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',upload:'<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>',retornos:'<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M12 7v5l3 2"/>',copiar:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>',kanban:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 7v7M12 7v4M16 7v9"/>',agenda:'<rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/>',financeiro:'<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/>',crm:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',materiais:'<path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/>',produtos:'<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',dashboard:'<path d="M3 3v18h18"/><path d="M8 16v-5M13 16V8M18 16V5"/>',ia:'<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 17l.8 2.2L22 20l-2.2.8L19 23l-.8-2.2L16 20l2.2-.8z"/>',configuracoes:'<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>','kanban-comercial':'<rect x="2" y="7" width="20" height="14" rx="2.5"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2M2 13h20"/>','kanban-producao':'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>'};
+const GM_ICONES = {tutorial:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17.5h.01"/>',camera:'<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/>',rh:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2.5"/><path d="M5.5 16a3.5 3.5 0 0 1 7 0M15 9h3M15 13h3"/>',cadeado:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',upload:'<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>',retornos:'<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M12 7v5l3 2"/>',copiar:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>',kanban:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 7v7M12 7v4M16 7v9"/>',agenda:'<rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/>',financeiro:'<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/>',crm:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',materiais:'<path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/>',produtos:'<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',dashboard:'<path d="M3 3v18h18"/><path d="M8 16v-5M13 16V8M18 16V5"/>',ia:'<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 17l.8 2.2L22 20l-2.2.8L19 23l-.8-2.2L16 20l2.2-.8z"/>',configuracoes:'<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>','kanban-comercial':'<rect x="2" y="7" width="20" height="14" rx="2.5"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2M2 13h20"/>','kanban-producao':'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>'};
 function gmIcone(id, tam) { return '<svg width="' + (tam||18) + '" height="' + (tam||18) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (GM_ICONES[id]||'') + '</svg>'; }
 function gmAtualizarTituloKanban() {
   const tit = document.getElementById('kanban-titulo');
@@ -2655,6 +2680,7 @@ function renderSidebar(perfil) {
     { id:'rh',            grupo:'Gestão',   label:'RH',                 show: isDono },
     { id:'ia',            grupo:'Gestão',   label:'Assistente IA',      show: isDono||isComercial },
     { id:'configuracoes', grupo:'_rodape',  label:'Configurações',      show: isDono },
+    { id:'tutorial',      grupo:'_rodape',  label:'Tutorial',           show: !isDono && !isAcabador, abrir:'gmTourComecar()' },
   ].filter(i => i.show);
 
   const nav = document.getElementById('sidebar-nav');
@@ -2732,6 +2758,7 @@ function showTab(tab, addHistory = true) {
   gmAplicarBloqueioPlano(tab);
   if (tab==='retornos' && !gmRecursoBloqueado('retornos')) renderRetornos();
   if (tab==='rh' && !gmRecursoBloqueado('rh')) renderRH();
+  if (tab==='kanban' && typeof gmRenderPrimeirosPassos === 'function') gmRenderPrimeirosPassos();
   if (tab==='ia') renderIA();
   // Registra no histórico do navegador para o botão ← funcionar
   if (addHistory) {
@@ -5732,6 +5759,134 @@ async function rhSalvarFerias(funcId, ini, regId) {
   document.getElementById('rh-m-foto')?.remove(); showNotif('Férias salvas', 'success'); renderRH(); gmAtualizarBadgeRH();
 }
 
+// ── TUTORIAL: boas-vindas, tour guiado e primeiros passos ───────────────────
+var GM_TOUR = { passos: [], i: 0 };
+var GM_TOUR_TEXTOS = {
+  'kanban-comercial': ['Todos os seus pedidos', 'O Comercial mostra cada pedido num quadro: aguardando orçamento, em negociação, fechado e entregue. Arraste o card de uma coluna para a outra conforme o pedido anda.'],
+  'btn-new-order': ['Comece um pedido aqui', 'Cadastre o cliente, a obra e as fotos do local. Depois é só clicar em Orçar para montar o orçamento com as medidas e a pedra.'],
+  'retornos': ['Nenhum cliente esquecido', 'Depois de enviar o orçamento, o GestMarmo avisa aqui quem precisa de retorno hoje e já deixa a mensagem pronta para o WhatsApp.'],
+  'kanban-producao': ['O que está sendo feito', 'Pedido fechado vai para a produção: corte, acabamento, pronto e entrega. Dá para ver quem está em cada obra e o prazo de entrega.'],
+  'agenda': ['Medições e instalações', 'As visitas do medidor e as instalações, com endereço, rota e WhatsApp do cliente a um toque.'],
+  'crm': ['Seus clientes', 'Todos os clientes, com os pedidos de cada um, quanto já compraram e o WhatsApp à mão.'],
+  'financeiro': ['Dinheiro em dia', 'Entradas, saídas, contas a pagar e o que cada cliente ainda deve, com as parcelas montadas na hora de fechar o pedido.'],
+  'dashboard': ['Os números do negócio', 'Vendas do mês, taxa de conversão, ticket médio e ponto de equilíbrio, para decidir com os números na mão.'],
+  'rh': ['Funcionários em dia', 'Exames, treinamentos, férias, contracheques e documentos da empresa, com aviso antes de vencer.'],
+  'ia': ['Pergunte para o assistente', 'Escreva a pergunta do seu jeito, como "quanto tenho para receber esta semana?", e ele responde com os números da sua marmoraria.'],
+  'configuracoes': ['Comece por aqui', 'Cadastre o logo, as pedras e os preços, os bancos e a sua equipe. A lista de Primeiros passos, no Comercial, vai te guiar.']
+};
+function gmTourChave() { return 'gm_tour_' + ((GM.usuario && GM.usuario.id) || ''); }
+async function gmTutorialIniciar(u) {
+  try {
+    if (!u || u.perfil === 'acabador') return;
+    gmRenderPrimeirosPassos();
+    if (localStorage.getItem(gmTourChave())) return;
+    var v = await loadConfigFromSupabase(gmTourChave());
+    if (v) { localStorage.setItem(gmTourChave(), '1'); return; }
+    gmBoasVindas();
+  } catch (e) {}
+}
+function gmTourMarcarVisto() { localStorage.setItem(gmTourChave(), '1'); try { syncConfigToSupabase(gmTourChave(), { visto: new Date().toISOString() }); } catch (e) {} }
+function gmTourMontarPassos() {
+  var ordem = ['kanban-comercial', 'btn-new-order', 'retornos', 'kanban-producao', 'agenda', 'crm', 'financeiro', 'dashboard', 'rh', 'ia', 'configuracoes'];
+  var dono = GM.usuario && GM.usuario.perfil === 'dono';
+  return ordem.filter(function (id) {
+    if (dono && (id === 'crm' || id === 'dashboard' || id === 'rh')) return false; // o dono vê esses depois, sem alongar o tour
+    if (id === 'btn-new-order') return !!document.getElementById('nav-kanban-comercial');
+    return !!document.getElementById('nav-' + id) && !gmRecursoBloqueado(id);
+  });
+}
+function gmBoasVindas() {
+  document.getElementById('gm-bv')?.remove();
+  var passos = gmTourMontarPassos(), dono = GM.usuario.perfil === 'dono';
+  var nome = String(GM.usuario.nome || '').split(' ')[0] || '';
+  var m = document.createElement('div'); m.id = 'gm-bv'; m.className = 'rt-modal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-labelledby', 'gm-bv-t');
+  m.innerHTML = '<div class="gm-bv-box"><div class="gm-bv-top"><div class="gm-bv-logo">' + gmIcone('materiais', 26) + '<span>Gest<span style="color:#10A36B;">Marmo</span></span></div>'
+    + '<h2 id="gm-bv-t">Bem-vindo' + (nome ? ', ' + gmEsc(nome) : '') + '!</h2><p>' + (dono ? 'A ' + gmEsc(gmEmpresaNome()) + ' já está no GestMarmo.' : 'Você já tem acesso ao GestMarmo da ' + gmEsc(gmEmpresaNome()) + '.') + ' Que tal um tour rápido para conhecer onde fica cada coisa?</p></div>'
+    + '<div class="gm-bv-corpo"><div class="gm-bv-nums"><div><b>1 min</b><span>é o tempo do tour</span></div><div><b>' + passos.length + ' passos</b><span>pelas telas principais</span></div>' + (dono ? '<div><b>5 tarefas</b><span>para deixar tudo pronto</span></div>' : '') + '</div>'
+    + '<p class="rt-meta" style="margin:0;">Dá para pular agora e ver depois em <b style="color:#0F172A;">' + (dono ? 'Configurações → Ver o tutorial de novo' : 'Tutorial, no fim do menu') + '</b>.</p>'
+    + '<div class="rt-modal-acts" style="margin-top:4px;"><button class="rt-btn" style="min-height:46px;padding:0 18px;" onclick="gmTourMarcarVisto();document.getElementById(\'gm-bv\').remove();">Agora não</button><button class="rt-btn rt-btn-pri" style="min-height:46px;padding:0 22px;" onclick="document.getElementById(\'gm-bv\').remove();gmTourComecar();">Começar o tour →</button></div></div></div>';
+  document.body.appendChild(m);
+  setTimeout(function () { m.querySelector('.rt-btn-pri')?.focus(); }, 50);
+}
+function gmTourComecar() {
+  gmTourMarcarVisto();
+  document.getElementById('gm-bv')?.remove();
+  GM_TOUR.passos = gmTourMontarPassos(); GM_TOUR.i = 0;
+  if (!GM_TOUR.passos.length) return;
+  if (document.getElementById('nav-kanban-comercial')) gmAbrirKanban('comercial');
+  gmTourMostrar();
+}
+function gmTourAlvo(id) { return id === 'btn-new-order' ? document.getElementById('btn-new-order') : document.getElementById('nav-' + id); }
+function gmTourMostrar() {
+  gmTourFecharUI();
+  var id = GM_TOUR.passos[GM_TOUR.i]; if (!id) return gmTourFim();
+  var cel = window.innerWidth < 768, sb = document.getElementById('sidebar');
+  var noMenu = id !== 'btn-new-order';
+  if (cel && sb) { var aberto = sb.classList.contains('open'); if (noMenu !== aberto && typeof toggleSidebar === 'function') toggleSidebar(); }
+  setTimeout(function () {
+    var alvo = gmTourAlvo(id); if (!alvo) { GM_TOUR.i++; return gmTourMostrar(); }
+    alvo.scrollIntoView({ block: 'nearest' });
+    var r = alvo.getBoundingClientRect(), pad = 6;
+    var spot = document.createElement('div'); spot.id = 'gm-tour-spot';
+    spot.style.cssText = 'left:' + (r.left - pad) + 'px;top:' + (r.top - pad) + 'px;width:' + (r.width + pad * 2) + 'px;height:' + (r.height + pad * 2) + 'px;';
+    document.body.appendChild(spot);
+    var t = GM_TOUR_TEXTOS[id] || ['', ''], n = GM_TOUR.passos.length, i = GM_TOUR.i, ult = i === n - 1;
+    var b = document.createElement('div'); b.id = 'gm-tour-box'; b.setAttribute('role', 'dialog'); b.setAttribute('aria-labelledby', 'gm-tour-t'); b.setAttribute('aria-describedby', 'gm-tour-d');
+    b.innerHTML = '<div class="gm-tour-cab"><span>PASSO ' + (i + 1) + ' DE ' + n + '</span><button type="button" class="gm-tour-pular" onclick="gmTourFim()">Pular tour</button></div>'
+      + '<h2 id="gm-tour-t">' + t[0] + '</h2><p id="gm-tour-d">' + t[1] + '</p>'
+      + '<div class="gm-tour-pe"><div class="gm-tour-dots" aria-hidden="true">' + GM_TOUR.passos.map(function (_, k) { return '<span class="' + (k === i ? 'on' : '') + '"></span>'; }).join('') + '</div>'
+      + '<div style="display:flex;gap:8px;">' + (i ? '<button type="button" class="rt-btn" onclick="GM_TOUR.i--;gmTourMostrar()">Voltar</button>' : '') + '<button type="button" class="rt-btn rt-btn-pri" id="gm-tour-prox" onclick="' + (ult ? 'gmTourFim(true)' : 'GM_TOUR.i++;gmTourMostrar()') + '">' + (ult ? 'Concluir' : 'Próximo') + '</button></div></div>';
+    document.body.appendChild(b);
+    if (cel) { b.classList.add('gm-tour-cel'); if (r.bottom > window.innerHeight - b.offsetHeight - 24) { b.style.top = '12px'; b.style.bottom = 'auto'; } }
+    else {
+      var bw = 380, bh = b.offsetHeight, vw = window.innerWidth, vh = window.innerHeight, x, y;
+      if (noMenu) { x = r.right + 18; y = Math.max(12, Math.min(r.top - 20, vh - bh - 12)); }
+      else { x = Math.max(12, Math.min(r.right - bw, vw - bw - 12)); y = r.bottom + 18; if (y + bh > vh - 12) y = Math.max(12, r.top - bh - 18); }
+      b.style.left = x + 'px'; b.style.top = y + 'px';
+    }
+    document.getElementById('gm-tour-prox')?.focus();
+  }, cel ? 320 : 30);
+}
+function gmTourFecharUI() { document.getElementById('gm-tour-spot')?.remove(); document.getElementById('gm-tour-box')?.remove(); }
+function gmTourFim(concluiu) {
+  gmTourFecharUI();
+  var sb = document.getElementById('sidebar');
+  if (window.innerWidth < 768 && sb && sb.classList.contains('open') && typeof toggleSidebar === 'function') toggleSidebar();
+  if (GM.usuario && GM.usuario.perfil === 'dono' && document.getElementById('nav-kanban-comercial')) { gmAbrirKanban('comercial'); if (gmPPFlag() !== 'fim') localStorage.removeItem('gm_pp_oculto'); gmRenderPrimeirosPassos(); }
+  if (concluiu) showNotif('Tour concluído. Você pode rever quando quiser.', 'success');
+}
+window.addEventListener('resize', function () { if (document.getElementById('gm-tour-box')) gmTourMostrar(); });
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.getElementById('gm-tour-box')) gmTourFim(); });
+
+// Primeiros passos (só o dono): marca sozinho o que já foi feito
+function gmPPFlag() { return String(localStorage.getItem('gm_pp_oculto') || '').replace(/"/g, ''); }
+function gmPrimeirosPassos() {
+  var e = GM.empresa || {}, orcs = (typeof getOrcamentos === 'function' ? getOrcamentos() : []) || [];
+  return [
+    { id: 'empresa', t: 'Logo e dados da empresa', ok: !!(e.logo_url && (e.telefone || e.cnpj)), feito: 'Já saem no PDF do orçamento.', falta: 'O logo, o telefone e o endereço aparecem no PDF do orçamento.', ir: "showTab('configuracoes');showSubConfig('empresa')" },
+    { id: 'pedras', t: 'Pedras e preços', ok: getPedrasCadastradas().length > 0, feito: getPedrasCadastradas().length + ' material(is) cadastrado(s).', falta: 'As pedras que você trabalha e o preço de cada uma, para o orçamento calcular sozinho.', ir: "showTab('materiais')" },
+    { id: 'bancos', t: 'Bancos', ok: getBancos().length > 0, feito: getBancos().length + ' banco(s) cadastrado(s).', falta: 'As contas onde o dinheiro entra, para o Financeiro fechar certo.', ir: "showTab('configuracoes');showSubConfig('bancos')" },
+    { id: 'equipe', t: 'Convidar a equipe', ok: (GM.equipe || []).length > 1, feito: (GM.equipe || []).length + ' pessoa(s) com acesso.', falta: 'Comercial, medidor e produção, cada um com o seu acesso.', ir: "showTab('configuracoes');showSubConfig('senhas')" },
+    { id: 'orc', t: 'Primeiro orçamento', ok: orcs.some(function (o) { return Array.isArray(o.itens) && o.itens.some(function (it) { return it.pedraId; }); }), feito: 'Pronto para enviar aos clientes.', falta: 'Crie um pedido e monte o orçamento com as medidas.', ir: "gmAbrirKanban('comercial');openNewOrder()" }
+  ];
+}
+function gmRenderPrimeirosPassos() {
+  var host = document.getElementById('gm-pp'); if (!host) return;
+  if (!GM.usuario || GM.usuario.perfil !== 'dono' || gmPPFlag() === 'fim') { host.innerHTML = ''; return; }
+  var itens = gmPrimeirosPassos(), feitos = itens.filter(function (i) { return i.ok; }).length, prox = itens.findIndex(function (i) { return !i.ok; });
+  if (feitos === itens.length) {
+    host.innerHTML = '<section class="gm-pp gm-pp-ok" aria-label="Primeiros passos"><div><b>Tudo pronto!</b> A ' + gmEsc(gmEmpresaNome()) + ' está com tudo configurado para usar o GestMarmo.</div><button class="rt-btn" onclick="localStorage.setItem(\'gm_pp_oculto\',\'fim\');try{syncConfigToSupabase(\'gm_pp_oculto\',\'fim\')}catch(e){};gmRenderPrimeirosPassos()">Fechar</button></section>';
+    return;
+  }
+  if (gmPPFlag() === 'agora') { host.innerHTML = '<div class="gm-pp-mini"><button class="rt-lnk" onclick="localStorage.removeItem(\'gm_pp_oculto\');gmRenderPrimeirosPassos()">Primeiros passos: ' + feitos + ' de ' + itens.length + ' feitos · mostrar</button></div>'; return; }
+  host.innerHTML = '<section class="gm-pp" aria-labelledby="gm-pp-t"><div class="gm-pp-h"><div><div class="gm-pp-k">PRIMEIROS PASSOS</div><h2 id="gm-pp-t">Deixe a ' + gmEsc(gmEmpresaNome()) + ' pronta para usar</h2><p class="rt-meta" style="margin:4px 0 0;">Cada item vai sendo marcado sozinho quando você faz.</p></div>'
+    + '<div class="gm-pp-prog"><b>' + feitos + ' de ' + itens.length + '</b><div class="gm-pp-barra" role="progressbar" aria-valuemin="0" aria-valuemax="' + itens.length + '" aria-valuenow="' + feitos + '"><div style="width:' + Math.round(feitos / itens.length * 100) + '%;"></div></div><button class="rt-lnk" onclick="localStorage.setItem(\'gm_pp_oculto\',\'agora\');gmRenderPrimeirosPassos()">Esconder por enquanto</button></div></div>'
+    + '<ol class="gm-pp-lista">' + itens.map(function (it, k) {
+      return '<li class="' + (it.ok ? 'ok' : k === prox ? 'prox' : '') + '"><span class="gm-pp-n">' + (it.ok ? '✓' : (k + 1)) + '</span><b>' + it.t + '</b><span class="gm-pp-d">' + (it.ok ? it.feito : it.falta) + '</span>'
+        + (it.ok ? '' : '<button class="rt-btn' + (k === prox ? ' rt-btn-pri' : '') + '" onclick="' + it.ir + '">Fazer agora</button>') + '</li>';
+    }).join('') + '</ol></section>';
+}
+
 // ── FOLLOW-UP ──────────────────────────────────────────────────────────────
 const FOLLOWUP_TIPOS = [
   { tipo:'orcamento',  emoji:'📋', label:'Orçamento enviado' },
@@ -6925,7 +7080,9 @@ async function gmIniciarSessao(user) {
   var nome = u.nome || u.email;
   if (u.perfil === 'acabador') { localStorage.setItem('mf_acabador_nome', nome); selecionarAcabador(nome); return true; }
   if (u.perfil === 'serrador') { localStorage.setItem('mf_serrador_nome', nome); window._serradorOk = true; }
-  return ativarSessao(u.perfil);
+  var _ok = ativarSessao(u.perfil);
+  setTimeout(function () { gmTutorialIniciar(u); }, 1500);
+  return _ok;
 }
 
 // Ao abrir a página: se já está logado, entra direto; se veio do link de "esqueci a senha", pede a senha nova.
@@ -12662,7 +12819,7 @@ async function loadConfigFromSupabase(chave) {
 }
 
 async function carregarConfigsDoSupabase() {
-  const chaves = ['config_orcamento', 'pedras_cadastradas', 'pedras_extras', 'mf_bancos', 'gastos_marmorflow', 'mf_estoque', 'mf_instalacoes', 'mf_serradores', 'mf_acabadores', 'gm_retornos_cfg'];
+  const chaves = ['gm_pp_oculto', 'config_orcamento', 'pedras_cadastradas', 'pedras_extras', 'mf_bancos', 'gastos_marmorflow', 'mf_estoque', 'mf_instalacoes', 'mf_serradores', 'mf_acabadores', 'gm_retornos_cfg'];
   for (const chave of chaves) {
     try {
       const val = await loadConfigFromSupabase(chave);
@@ -16102,7 +16259,7 @@ function renderConfiguracoes() {
   const tabs = [['empresa','Minha empresa'],['gastos','Grupo de gastos'],['tempos','Tempos'],['bancos','Bancos'],['retornos','Retornos'],['senhas','Equipe e acessos']].filter(t => !(t[0] === 'retornos' && gmRecursoBloqueado('retornos')));
   el.innerHTML = `
   <div class="pg-wrap">
-    <div class="fp-topbar"><div><div class="ag-h1">Configurações</div><div class="fp-sub">Dados da empresa, custos da estrutura, tempos de produção, bancos e equipe</div></div></div>
+    <div class="fp-topbar"><div><div class="ag-h1">Configurações</div><div class="fp-sub">Dados da empresa, custos da estrutura, tempos de produção, bancos e equipe</div></div><button class="rt-btn" onclick="gmTourComecar()">Ver o tutorial de novo</button></div>
     <div class="fp-tabs" style="margin-bottom:18px;">
       ${tabs.map(([id,l],n) => `<button class="fp-tab ${n===0?'fp-tab-ativo':''}" onclick="showSubConfig('${id}')" id="subcfg-${id}">${l}</button>`).join('')}
     </div>
