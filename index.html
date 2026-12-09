@@ -1338,13 +1338,17 @@ function toggleFiltroAv() {
     style="position:fixed;top:16px;right:72px;background:rgba(255,255,255,0.15);border:none;color:white;font-size:14px;font-weight:600;padding:0 16px;height:44px;border-radius:22px;cursor:pointer;display:none;align-items:center;gap:6px;">
     🖨️ Imprimir
   </button>
+  <button onclick="event.stopPropagation();baixarFotoLightbox()" id="lightbox-down-btn"
+    style="position:fixed;top:16px;right:200px;background:#10A36B;border:none;color:white;font-size:14px;font-weight:700;padding:0 16px;height:44px;border-radius:22px;cursor:pointer;display:none;align-items:center;gap:6px;">
+    ⬇️ Baixar foto
+  </button>
   <img id="lightbox-img" src="" alt="" oncontextmenu="return false;">
 </div>
 
 <div class="notif" id="notif"></div>
 
 <script>
-const MF_VERSAO = '08/12 · GestMarmo 0.6.1 (X nos primeiros passos)'; // conferir em cada aparelho se já está com o arquivo novo
+const MF_VERSAO = '09/12 · GestMarmo 0.6.2 (baixar foto em JPEG)'; // conferir em cada aparelho se já está com o arquivo novo
 // Código curto deste aparelho/navegador (ex.: #A3F9). Fica guardado no navegador e aparece na lateral do
 // sistema, nos erros registrados e em cada orçamento gravado — assim sabemos QUAL aparelho fez o quê.
 function mfAparelho() {
@@ -6856,6 +6860,53 @@ function openLightbox(src) {
   // Mostra botão de imprimir só para Dono e Comercial
   const btn = document.getElementById('lightbox-print-btn');
   if (btn) btn.style.display = (currentUser==='dono'||currentUser==='comercial') ? 'flex' : 'none';
+  const bd = document.getElementById('lightbox-down-btn');
+  if (bd) bd.style.display = (currentUser==='dono'||currentUser==='comercial') ? 'flex' : 'none';
+}
+// Baixa a foto aberta como JPEG, com o nome do cliente
+async function baixarFotoLightbox() {
+  const src = document.getElementById('lightbox-img').src;
+  if (!src) return;
+  let nome = 'foto';
+  try {
+    const lista = (typeof orders !== 'undefined' && orders) ? orders : [];
+    for (const o of lista) {
+      const ic = (o.croqui || []).indexOf(src), il = (o.local || []).indexOf(src);
+      if (ic >= 0 || il >= 0) {
+        const cli = String(o.cliente || o.client || 'cliente').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase();
+        nome = (ic >= 0 ? 'croqui' : 'local') + '_' + (cli || 'cliente') + '_' + ((ic >= 0 ? ic : il) + 1);
+        break;
+      }
+    }
+  } catch (e) {}
+  if (nome === 'foto') nome = 'foto_' + new Date().toISOString().slice(0, 10);
+  try {
+    showNotif('Preparando a foto...', 'success');
+    const resp = await fetch(src);
+    let blob = await resp.blob();
+    if (blob.type !== 'image/jpeg') {
+      const url = URL.createObjectURL(blob);
+      const img = await new Promise((ok, erro) => { const i = new Image(); i.onload = () => ok(i); i.onerror = erro; i.src = url; });
+      const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
+      const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(img, 0, 0);
+      URL.revokeObjectURL(url);
+      blob = await new Promise(ok => c.toBlob(ok, 'image/jpeg', 0.92));
+    }
+    const arq = nome + '.jpg';
+    const toque = window.matchMedia && window.matchMedia('(pointer:coarse)').matches;
+    if (toque && navigator.canShare && typeof File !== 'undefined') {
+      const f = new File([blob], arq, { type: 'image/jpeg' });
+      if (navigator.canShare({ files: [f] })) {
+        try { await navigator.share({ files: [f], title: arq }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+      }
+    }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = arq;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    showNotif('Foto baixada: ' + arq, 'success');
+  } catch (e) {
+    showNotif('Não consegui baixar a foto. Tente de novo.', 'error');
+  }
 }
 function closeLightbox() {
   document.getElementById('lightbox').classList.remove('open');
