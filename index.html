@@ -1348,7 +1348,7 @@ function toggleFiltroAv() {
 <div class="notif" id="notif"></div>
 
 <script>
-const MF_VERSAO = '09/12 · GestMarmo 0.6.3 (sugestões de cliente)'; // conferir em cada aparelho se já está com o arquivo novo
+const MF_VERSAO = '11/12 · GestMarmo 0.6.4 (menu do cartão)'; // conferir em cada aparelho se já está com o arquivo novo
 // Código curto deste aparelho/navegador (ex.: #A3F9). Fica guardado no navegador e aparece na lateral do
 // sistema, nos erros registrados e em cada orçamento gravado — assim sabemos QUAL aparelho fez o quê.
 function mfAparelho() {
@@ -4197,14 +4197,26 @@ function toggleCardMenu(id, e) {
   menu.style.left = left + 'px';
   menu.style.right = 'auto';
 
-  // Vertical — sempre abre abaixo do botão
-  const spaceBelow = window.innerHeight - rect.bottom;
-  if (spaceBelow >= 160) {
+  // Vertical — abre para baixo se couber; senão para cima; se não couber
+  // em nenhum dos dois, usa o lado com mais espaço e deixa rolar dentro do menu
+  menu.style.maxHeight = 'none';
+  menu.style.overflowY = 'auto';
+  menu.style.visibility = 'hidden';
+  menu.classList.add('open');
+  const menuH = menu.scrollHeight;
+  menu.classList.remove('open');
+  menu.style.visibility = '';
+  const margem = 8;
+  const spaceBelow = window.innerHeight - rect.bottom - 6 - margem;
+  const spaceAbove = rect.top - 6 - margem;
+  if (menuH <= spaceBelow || (menuH > spaceAbove && spaceBelow >= spaceAbove)) {
     menu.style.top = (rect.bottom + 6) + 'px';
     menu.style.bottom = 'auto';
+    if (menuH > spaceBelow) menu.style.maxHeight = spaceBelow + 'px';
   } else {
     menu.style.bottom = (window.innerHeight - rect.top + 6) + 'px';
     menu.style.top = 'auto';
+    if (menuH > spaceAbove) menu.style.maxHeight = spaceAbove + 'px';
   }
 
   // Backdrop
