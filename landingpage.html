@@ -85,8 +85,9 @@ h2{font-size:clamp(32px,4.2vw,52px);font-weight:800;max-width:15em}
 .btn-claro{color:#fff;border-color:rgba(255,255,255,.3);background:transparent}
 .btn-claro:hover{border-color:#fff}
 .hero-video{position:relative}
-.hero-video .tela-cel{position:relative;width:min(460px,calc((100vh - 140px) * .5625))}
-.hero-video .tela-cel{min-width:340px}
+.hero-video{width:100%;max-width:1120px}
+.hero-video .tela-cel{position:relative;width:100%}
+.hero-video .tela-cel video{aspect-ratio:16/9;border-radius:16px}
 .som{position:absolute;right:22px;bottom:22px;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.92);color:var(--granito);border:none;border-radius:99px;padding:9px 14px;font:700 15px var(--txt);cursor:pointer}
 .som svg{width:18px;height:18px}
 .peca{background:var(--pedra)}
@@ -251,10 +252,11 @@ footer a:hover{text-decoration:underline}
   .planos{grid-template-columns:1fr}
 }
 @media (max-width:560px){
+  .hero-video .tela-cel video{aspect-ratio:9/16;border-radius:14px}
   .wrap{padding:0 20px}
   .acoes .btn{width:100%;justify-content:center}
   .menu .btn span{display:none}
-  .hero-video .tela-cel{width:100%;min-width:0}
+  .hero-video .tela-cel{width:100%}
   .hero-video{width:100%}
   .hero-grid{text-align:left;align-items:stretch}
   .hero-grid>div:first-child{align-items:flex-start}
@@ -299,9 +301,8 @@ footer a:hover{text-decoration:underline}
     </div>
     <div class="hero-video">
       <div class="tela-cel">
-        <video id="vid" muted loop playsinline preload="metadata" poster="lp-video-capa.webp" aria-label="Vídeo de apresentação do GestMarmo">
-          <source src="lp-video.mp4" type="video/mp4">
-        </video>
+        <video id="vid" muted loop playsinline preload="metadata" aria-label="Vídeo de apresentação do GestMarmo"
+          data-h="lp-video-h.mp4" data-ph="lp-video-capa-h.webp" data-v="lp-video.mp4" data-pv="lp-video-capa.webp"></video>
         <button type="button" class="som" id="som" aria-label="Ativar o som do vídeo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg> <span>Ouvir</span></button>
       </div>
     </div>
@@ -553,6 +554,11 @@ var MENSAGEM = 'Olá! Vi o site do GestMarmo e quero conhecer o sistema para a m
     });
   });
   var v = document.getElementById('vid'), som = document.getElementById('som');
+  if (v) {
+    var cel = window.matchMedia('(max-width: 560px)').matches;
+    v.poster = cel ? v.dataset.pv : v.dataset.ph;
+    v.src = cel ? v.dataset.v : v.dataset.h;
+  }
   if (v) {
     var reduz = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (!reduz && 'IntersectionObserver' in window) {
