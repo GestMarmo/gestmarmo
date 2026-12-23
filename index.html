@@ -662,6 +662,9 @@
   .rh-row{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:12px 4px;border-top:1px solid #EEF2F6;} .rh-row-i{flex:1 1 260px;min-width:0;} .rh-row-i b{font-size:14.5px;}
   .rh-dot{width:10px;height:10px;border-radius:50%;flex:none;}
   .rh-row-i a{color:#047857;font-weight:600;text-decoration:none;} .rh-row-i a:hover{text-decoration:underline;}
+  .rt-modal-h{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;font-size:17px;} .rt-x{width:40px;height:40px;border-radius:10px;border:1px solid #E2E8F0;background:#fff;cursor:pointer;font-size:16px;color:#334155;flex-shrink:0;}
+  .pt-hora{font:inherit;background:none;border:0;padding:4px 6px;margin:-4px -6px;border-radius:6px;cursor:pointer;color:#0F172A;font-weight:600;font-variant-numeric:tabular-nums;text-decoration:underline;text-decoration-color:#CBD5E1;text-underline-offset:3px;} .pt-hora:hover{background:#F1F5F9;} .pt-man{font-size:11px;font-weight:600;color:#92400E;background:#FEF3C7;border-radius:6px;padding:1px 6px;text-decoration:none;display:inline-block;} .pt-vazio{color:#94A3B8;font-variant-numeric:tabular-nums;}
+  .pt-codigo{font-size:44px;font-weight:800;letter-spacing:.12em;text-align:center;color:#0F172A;background:#F1F5F9;border-radius:14px;padding:18px 10px;margin:14px 0 8px;font-variant-numeric:tabular-nums;} .pt-passos{margin:4px 0 0 20px;color:#334155;font-size:15px;line-height:1.7;}
   .rh-tab{width:100%;border-collapse:collapse;font-size:14px;min-width:700px;} .rh-tab th{text-align:left;font-size:12px;letter-spacing:.04em;color:#475569;padding:10px;font-weight:700;} .rh-tab td{padding:11px 10px;border-top:1px solid #EEF2F6;color:#334155;vertical-align:middle;} .rh-tab tbody tr:hover{background:#F8FAFC;}
   .rh-pess{display:flex;align-items:center;gap:12px;color:#0F172A;text-decoration:none;}
   .rh-av{width:38px;height:38px;border-radius:50%;background:#ECFDF5;color:#047857;font-weight:800;font-size:13px;display:inline-flex;align-items:center;justify-content:center;flex:none;} .rh-av-g{width:64px;height:64px;font-size:21px;}
@@ -1348,7 +1351,7 @@ function toggleFiltroAv() {
 <div class="notif" id="notif"></div>
 
 <script>
-const MF_VERSAO = '18/12 · GestMarmo 0.6.7 (F5 não reabre orçamento)'; // conferir em cada aparelho se já está com o arquivo novo
+const MF_VERSAO = '23/12 · GestMarmo 0.7.1 (perfil gerente)'; // conferir em cada aparelho se já está com o arquivo novo
 // Código curto deste aparelho/navegador (ex.: #A3F9). Fica guardado no navegador e aparece na lateral do
 // sistema, nos erros registrados e em cada orçamento gravado — assim sabemos QUAL aparelho fez o quê.
 function mfAparelho() {
@@ -1444,6 +1447,9 @@ async function gmIaAtualizarUso() {
   try { const { data } = await getSB().rpc('ia_verificar'); if (data) _iaUso = data; } catch (e) {}
   gmIaMostrarUso();
 }
+// Gerente tem o mesmo acesso do dono; só não mexe no acesso de quem é dono
+function gmGestor() { return !!(GM && GM.usuario && (GM.usuario.perfil === 'dono' || GM.usuario.perfil === 'gerente')); }
+function gmSouGerente() { return !!(GM && GM.usuario && GM.usuario.perfil === 'gerente'); }
 function gmPlano() { return (GM && GM.empresa && GM.empresa.plano) || 'teste'; }
 function gmRecursoBloqueado(id) { return gmPlano() === 'basico' && ['retornos', 'dashboard', 'ia', 'rh'].includes(id); }
 function gmAplicarBloqueioPlano(tab) {
@@ -1499,6 +1505,7 @@ function getSB() {
 
 const PROFILES = {
   dono:       { name:'Dono',         icon:'👑', canCreate:true,  canDelete:true,  canEdit:true,  canMoveAll:true,  canFechar:true,  canFinanceiro:true,  canOrcamento:true  },
+  gerente:    { name:'Gerente',      icon:'🧭', canCreate:true,  canDelete:true,  canEdit:true,  canMoveAll:true,  canFechar:true,  canFinanceiro:true,  canOrcamento:true  },
   medidor:    { name:'Medidor',      icon:'📐', canCreate:true,  canDelete:false, canEdit:true,  canMoveAll:false, canFechar:false, canFinanceiro:false },
   comercial:  { name:'Comercial',    icon:'💼', canCreate:true,  canDelete:false, canEdit:false, canMoveAll:true,  canFechar:true,  canFinanceiro:false, canOrcamento:true  },
   producao:   { name:'Encarregado',  icon:'⚙️', canCreate:false, canDelete:false, canEdit:false, canMoveAll:false, canFechar:false, canFinanceiro:false },
@@ -2709,7 +2716,7 @@ function renderSidebar(perfil) {
     userEl.innerHTML = '<div class="sb-emp">'
       + (_logo ? '<img src="' + gmEsc(_logo) + '" alt="" class="sb-emp-logo">' : '<div class="sb-emp-logo sb-emp-ini">' + gmEsc(_ini) + '</div>')
       + '<div class="sb-emp-txt"><div class="sb-emp-nome">' + gmEsc(gmEmpresaNome()) + '</div>'
-      + '<div class="sb-emp-pessoa">' + gmEsc((GM.usuario && GM.usuario.nome) || '') + ' · ' + (nomes[perfil]||perfil) + '</div></div></div>';
+      + '<div class="sb-emp-pessoa">' + gmEsc((GM.usuario && GM.usuario.nome) || '') + ' · ' + (gmSouGerente() ? 'Gerente' : (nomes[perfil]||perfil)) + '</div></div></div>';
   }
 
   // Restaura estado do sidebar
@@ -5123,7 +5130,7 @@ function rhEmDia() {
   return n;
 }
 async function carregarRH() {
-  if (!GM.usuario || GM.usuario.perfil !== 'dono') { RH.ok = false; return; }
+  if (!gmGestor()) { RH.ok = false; return; }
   var sb = getSB();
   var a = await sb.from('rh_funcionarios').select('*').order('nome');
   var b = await sb.from('rh_registros').select('*').order('realizado_em', { ascending: false }).limit(5000);
@@ -5151,6 +5158,7 @@ function renderRH() {
   if (RH.view === 'func' && RH.funcId && RH.func.some(function (f) { return f.id === RH.funcId; })) return rhRenderFicha(el);
   if (RH.view === 'docs') return rhRenderDocs(el);
   if (RH.view === 'cc') return rhRenderCC(el);
+  if (RH.view === 'ponto') return ptRender(el);
   RH.view = 'painel'; rhRenderPainel(el);
 }
 function rhIr(view, id) { RH.view = view; if (id) RH.funcId = id; if (view === 'func' && !id) RH.view = 'painel'; renderRH(); var p = document.getElementById('panel-rh'); if (p) p.scrollTop = 0; window.scrollTo(0, 0); }
@@ -5167,7 +5175,7 @@ function rhRenderPainel(el) {
   var lista = RH.filtro === 'venc' ? venc : RH.filtro === 'breve' ? breve : pend;
   var tab = function (id, txt) { return '<button type="button" role="tab" aria-selected="' + (RH.filtro === id) + '" class="rh-seg' + (RH.filtro === id ? ' on' : '') + '" onclick="RH.filtro=\'' + id + '\';renderRH()">' + txt + '</button>'; };
   var h = '<div class="rh-top"><div><div class="ag-h1">RH</div><div class="fp-sub">Funcionários, exames, treinamentos e documentos da empresa</div></div>'
-    + '<div class="rt-acts"><button class="rt-btn" onclick="rhIr(\'cc\')">Contracheques</button><button class="rt-btn" onclick="rhIr(\'docs\')">Documentos da empresa</button><button class="rt-btn" onclick="rhAbrirZip()">Baixar tudo</button><button class="rt-btn rt-btn-pri" onclick="rhAbrirFuncionario()">+ Novo funcionário</button></div></div>'
+    + '<div class="rt-acts"><button class="rt-btn" onclick="rhIr(\'ponto\')">Ponto e horas</button><button class="rt-btn" onclick="rhIr(\'cc\')">Contracheques</button><button class="rt-btn" onclick="rhIr(\'docs\')">Documentos da empresa</button><button class="rt-btn" onclick="rhAbrirZip()">Baixar tudo</button><button class="rt-btn rt-btn-pri" onclick="rhAbrirFuncionario()">+ Novo funcionário</button></div></div>'
     + '<div class="rh-kpis">'
     + rhCard('VENCIDOS', venc.length, venc.length ? 'resolva o quanto antes' : 'nada vencido', venc.length ? ['#FECACA', '#B91C1C'] : ['#E2E8F0', '#334155'])
     + rhCard('VENCEM EM 30 DIAS', breve.length, breve.length ? 'já dá para agendar' : 'nada para os próximos dias', breve.length ? ['#FDE68A', '#92400E'] : ['#E2E8F0', '#334155'])
@@ -5282,6 +5290,337 @@ function rhRenderDocs(el) {
     + '<div class="rh-top"><div><div class="ag-h1">Documentos da empresa</div><div class="fp-sub">Programas, laudos e licenças, com aviso antes de vencer</div></div><div class="rt-acts"><button class="rt-btn rt-btn-pri" onclick="rhAbrirRegistro(\'empresa\')">+ Adicionar documento</button></div></div>'
     + grupo('SAÚDE E SEGURANÇA DO TRABALHO', RH_EMPRESA.sst.slice(0, 4), 'sst') + grupo('LICENÇAS DA EMPRESA', RH_EMPRESA.licenca.slice(0, 2), 'licenca')
     + '<p class="rt-meta" style="margin:16px 2px 30px;">Os documentos são elaborados pelo médico do trabalho, pelo técnico ou engenheiro de segurança e pelos órgãos públicos. O GestMarmo guarda os arquivos e avisa os prazos.</p>';
+}
+
+// ── Ponto: cálculo de horas (minutos) ──
+var PT_TZ = 'America/Sao_Paulo';
+var PT_TIPOS = ['entrada', 'saida_almoco', 'volta_almoco', 'saida'];
+function ptMinDoDia(iso) { var p = new Date(iso).toLocaleTimeString('en-GB', { timeZone: PT_TZ, hour12: false, hour: '2-digit', minute: '2-digit' }).split(':'); return (+p[0] % 24) * 60 + (+p[1]); }
+function ptHM(t) { if (!t) return null; var p = String(t).split(':'); return (+p[0]) * 60 + (+p[1] || 0); }
+function ptSemana(diaISO) { return new Date(diaISO + 'T12:00:00Z').getUTCDay(); }
+function ptJornada(cfg, diaISO) { var j = cfg && cfg.jornada && cfg.jornada[String(ptSemana(diaISO))]; return j && j.ini && j.fim ? { ini: ptHM(j.ini), fim: ptHM(j.fim) } : null; }
+function ptPrevisto(cfg, diaISO) { var j = ptJornada(cfg, diaISO); return j ? Math.max(0, j.fim - j.ini - ((cfg && cfg.almoco_min) || 0)) : 0; }
+function ptFmt(m, sinal) {
+  if (m == null) return '—';
+  var s = m < 0 ? '−' : (sinal && m > 0 ? '+' : ''), a = Math.abs(Math.round(m)), h = Math.floor(a / 60), mi = a % 60;
+  return s + (h ? h + 'h' + (mi ? ' ' + String(mi).padStart(2, '0') + 'min' : '') : mi + 'min');
+}
+// marcs: marcações do funcionário naquele dia (já sem as anuladas). f: funcionário (admissao, desligamento)
+function ptCalcDia(f, diaISO, marcs, cfg, hojeISO) {
+  cfg = cfg || {};
+  var j = ptJornada(cfg, diaISO), alm = cfg.almoco_min || 0, tol = cfg.tolerancia || 0, prev = ptPrevisto(cfg, diaISO);
+  var r = { dia: diaISO, prev: prev, trab: null, saldo: null, st: '', cls: 'rt-cinza', alertas: [], m: {}, abono: null };
+  marcs.forEach(function (x) { if (x.tipo === 'abono') r.abono = x; else if (!r.m[x.tipo] || x.momento < r.m[x.tipo].momento) r.m[x.tipo] = x; });
+  var antesAdm = f && f.admissao && diaISO < f.admissao, depoisDesl = f && f.desligamento && diaISO > f.desligamento;
+  if (antesAdm || depoisDesl) { r.prev = 0; r.st = antesAdm ? 'Antes da admissão' : 'Desligado'; return r; }
+  var tem = PT_TIPOS.some(function (k) { return r.m[k]; });
+  if (r.abono && !tem) { r.trab = prev; r.saldo = 0; r.st = 'Abonado'; r.cls = 'rt-cinza'; return r; }
+  if (r.abono) { j = null; prev = 0; r.prev = 0; r.alertas.push('Trabalhou em dia abonado (' + (r.abono.motivo || 'abono') + '): tudo conta como extra'); }
+  if (!tem) {
+    if (!prev) { r.st = 'Folga'; return r; }
+    if (diaISO === hojeISO) { r.st = 'Não marcou'; r.cls = 'rt-amb'; return r; }
+    if (diaISO > hojeISO || (cfg.inicio && diaISO < cfg.inicio)) { r.st = ''; return r; }
+    r.trab = 0; r.saldo = -prev; r.st = 'Falta'; r.cls = 'rt-verm'; return r;
+  }
+  var E = r.m.entrada && ptMinDoDia(r.m.entrada.momento), SA = r.m.saida_almoco && ptMinDoDia(r.m.saida_almoco.momento),
+    VA = r.m.volta_almoco && ptMinDoDia(r.m.volta_almoco.momento), S = r.m.saida && ptMinDoDia(r.m.saida.momento);
+  var incompleto = !E || !S || (!!SA !== !!VA);
+  if (incompleto) {
+    if (diaISO === hojeISO) { r.st = SA && !VA ? 'No almoço' : 'Trabalhando'; r.cls = 'rt-ok'; return r; }
+    r.st = 'Marcação faltando'; r.cls = 'rt-amb'; r.alertas.push('Marcação faltando'); return r;
+  }
+  var E2 = E, S2 = S;
+  if (j) {
+    if (Math.abs(E - j.ini) <= tol) E2 = j.ini; else if (E > j.ini) r.alertas.push('Atraso de ' + ptFmt(E - j.ini));
+    if (Math.abs(S - j.fim) <= tol) S2 = j.fim; else if (S < j.fim) r.alertas.push('Saiu ' + ptFmt(j.fim - S) + ' antes');
+  }
+  var L = 0;
+  if (SA && VA) {
+    var dur = VA - SA;
+    if (j && alm) {
+      if (dur < alm - tol) { L = alm; r.alertas.push('Almoço curto (' + ptFmt(dur) + ')'); }
+      else if (dur <= alm + tol) L = alm;
+      else { L = dur; r.alertas.push('Almoço de ' + ptFmt(dur)); }
+    } else L = dur;
+  } else if (j && alm && S2 - E2 > 360) { L = alm; r.alertas.push('Sem marcação de almoço'); }
+  r.trab = Math.max(0, S2 - E2 - L);
+  r.saldo = r.trab - prev;
+  r.st = r.saldo === 0 ? 'No horário' : r.saldo > 0 ? ptFmt(r.saldo, true) + ' extra' : 'Deve ' + ptFmt(-r.saldo);
+  r.cls = r.saldo === 0 ? 'rt-ok' : r.saldo > 0 ? 'rt-ok' : 'rt-verm';
+  if (r.saldo === 0 && r.alertas.length) r.cls = 'rt-amb';
+  return r;
+}
+function ptResumoMes(f, dias, porDia, cfg, hojeISO) {
+  var t = { dias: 0, trab: 0, extra: 0, deve: 0, saldo: 0, faltas: 0, alertas: 0, linhas: [] };
+  dias.forEach(function (d) {
+    var r = ptCalcDia(f, d, porDia[d] || [], cfg, hojeISO); t.linhas.push(r);
+    if (r.trab != null && r.st !== 'Abonado' && r.st !== 'Falta') t.dias++;
+    if (r.st === 'Falta') { t.faltas++; return; }
+    if (r.trab != null) t.trab += r.trab;
+    if (r.saldo != null) { t.saldo += r.saldo; if (r.saldo > 0) t.extra += r.saldo; else t.deve -= r.saldo; }
+    t.alertas += r.alertas.length;
+  });
+  return t;
+}
+
+// ── Ponto: aba dentro do RH (só o dono) ──
+var PT = { ok: null, erro: '', cfg: null, marc: [], aparelhos: [], mes: '', dia: '', carregadoMes: '' };
+var PT_DIAS_SEM = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+var PT_NOME = { entrada: 'Entrada', saida_almoco: 'Saída almoço', volta_almoco: 'Volta almoço', saida: 'Saída', abono: 'Abono' };
+var PT_CFG_PADRAO = { jornada: { '1': { ini: '08:00', fim: '17:30' }, '2': { ini: '08:00', fim: '17:30' }, '3': { ini: '08:00', fim: '17:30' }, '4': { ini: '08:00', fim: '17:30' }, '5': { ini: '08:00', fim: '17:00' } }, almoco_min: 60, tolerancia: 5, inicio: null };
+function ptHoje() { return new Date().toLocaleDateString('en-CA', { timeZone: PT_TZ }); }
+function ptHora(iso) { return new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: PT_TZ }); }
+function ptDiasDoMes(ym, hoje) {
+  var y = +ym.slice(0, 4), m = +ym.slice(5, 7), n = new Date(Date.UTC(y, m, 0)).getUTCDate(), out = [];
+  for (var d = 1; d <= n; d++) { var iso = ym + '-' + String(d).padStart(2, '0'); if (iso > hoje) break; out.push(iso); }
+  return out;
+}
+function ptMesNome(ym) { var s = new Date(ym + '-15T12:00:00Z').toLocaleDateString('pt-BR', { month: 'long', year: 'numeric', timeZone: 'UTC' }); return s.charAt(0).toUpperCase() + s.slice(1); }
+function ptDiaNome(iso) { var d = new Date(iso + 'T12:00:00Z'); return PT_DIAS_SEM[d.getUTCDay()] + ', ' + d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', timeZone: 'UTC' }); }
+function ptMudaMes(ym, n) { var y = +ym.slice(0, 4), m = +ym.slice(5, 7) - 1 + n; var d = new Date(Date.UTC(y, m, 1)); return d.toISOString().slice(0, 7); }
+function ptMudaDia(iso, n) { var d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+
+async function ptCarregar() {
+  var sb = getSB(), hoje = ptHoje();
+  if (!PT.mes) PT.mes = hoje.slice(0, 7);
+  if (!PT.dia) PT.dia = hoje;
+  var ini = PT.mes + '-01', fim = ptMudaMes(PT.mes, 1) + '-01';
+  var dIni = PT.dia < ini ? PT.dia : ini, dFim = PT.dia >= fim ? ptMudaDia(PT.dia, 1) : fim;
+  var a = await sb.from('ponto_config').select('*').maybeSingle();
+  var b = await sb.from('ponto_marcacoes').select('*').gte('dia', dIni).lt('dia', dFim).order('momento').limit(10000);
+  var c = await sb.from('ponto_aparelhos').select('*').eq('ativo', true).order('criado_em');
+  var e = a.error || b.error || c.error;
+  if (e) { PT.ok = false; PT.erro = e.message; return; }
+  PT.cfg = Object.assign({}, PT_CFG_PADRAO, a.data || {}); PT.temCfg = !!a.data;
+  PT.marc = b.data || []; PT.aparelhos = c.data || []; PT.ok = true; PT.erro = ''; PT.carregadoMes = PT.mes + '|' + PT.dia;
+}
+function ptMarcsDe(fid, dia) { return PT.marc.filter(function (m) { return m.funcionario_id === fid && m.dia === dia && !m.anulada; }); }
+function ptPorDia(fid) { var o = {}; PT.marc.forEach(function (m) { if (m.funcionario_id === fid && !m.anulada) (o[m.dia] = o[m.dia] || []).push(m); }); return o; }
+function ptFuncs(mes) {
+  var ini = mes + '-01', fim = ptMudaMes(mes, 1) + '-01';
+  return RH.func.filter(function (f) { return (f.ativo || PT.marc.some(function (m) { return m.funcionario_id === f.id; })) && !(f.admissao && f.admissao >= fim) && !(f.desligamento && f.desligamento < ini); })
+    .sort(function (a, b) { return a.nome.localeCompare(b.nome); });
+}
+
+function ptRender(el) {
+  if (PT.ok === null || PT.carregadoMes !== (PT.mes + '|' + PT.dia) && PT.ok !== false) {
+    el.innerHTML = '<a href="#" class="rh-voltar" onclick="rhIr(\'painel\');return false;">← Voltar para RH</a><div class="ag-empty">Carregando o ponto...</div>';
+    PT.ok = PT.ok === false ? false : null;
+    ptCarregar().then(function () { if (RH.view === 'ponto') renderRH(); });
+    return;
+  }
+  if (PT.ok === false) {
+    el.innerHTML = '<a href="#" class="rh-voltar" onclick="rhIr(\'painel\');return false;">← Voltar para RH</a>'
+      + (/ponto_|relation|does not exist|schema cache/i.test(PT.erro || '') ? '<div class="rt-aviso">Para usar o ponto, rode o arquivo <b>gestmarmo_ponto.sql</b> no Supabase (SQL Editor) uma vez.</div>' : '<div class="rt-aviso">Não consegui carregar o ponto: ' + gmEsc(PT.erro) + ' <button class="rt-btn" onclick="PT.ok=null;renderRH()">Tentar de novo</button></div>');
+    return;
+  }
+  var hoje = ptHoje(), cfg = PT.cfg, fsDia = ptFuncs(PT.dia.slice(0, 7)), fsMes = ptFuncs(PT.mes), dias = ptDiasDoMes(PT.mes, hoje);
+  var linhasDia = fsDia.map(function (f) { return { f: f, r: ptCalcDia(f, PT.dia, ptMarcsDe(f.id, PT.dia), cfg, hoje) }; }).filter(function (x) { return x.f.ativo || PT_TIPOS.some(function (k) { return x.r.m[k]; }); });
+  var resumos = fsMes.map(function (f) { return { f: f, t: ptResumoMes(f, dias, ptPorDia(f.id), cfg, hoje) }; });
+  var tot = resumos.reduce(function (a, x) { a.extra += x.t.extra; a.deve += x.t.deve; a.faltas += x.t.faltas; a.alertas += x.t.alertas; return a; }, { extra: 0, deve: 0, faltas: 0, alertas: 0 });
+  var presentes = 0, ativosHoje = 0;
+  if (PT.dia === hoje) fsDia.forEach(function (f) { if (!f.ativo) return; var r = ptCalcDia(f, hoje, ptMarcsDe(f.id, hoje), cfg, hoje); if (r.prev) ativosHoje++; if (r.m.entrada) presentes++; });
+  var ap = PT.aparelhos;
+  var h = '<a href="#" class="rh-voltar" onclick="rhIr(\'painel\');return false;">← Voltar para RH</a>'
+    + '<div class="rh-top"><div><div class="ag-h1">Ponto e horas</div><div class="fp-sub">' + (ap.length ? (ap.length === 1 ? gmEsc(ap[0].nome) + ' conectado' : ap.length + ' celulares conectados') + (ap[0] && ap[0].ultimo_uso ? ' · usado ' + ptQuando(ap.map(function (a) { return a.ultimo_uso || ''; }).sort().pop()) : '') : 'Nenhum celular conectado ainda') + '</div></div>'
+    + '<div class="rt-acts"><button class="rt-btn" onclick="ptAbrirHorario()">Horário de serviço</button><button class="rt-btn" onclick="ptBaixarCSV()">Baixar fechamento</button><button class="rt-btn rt-btn-pri" onclick="ptAbrirConectar()">Conectar celular de ponto</button></div></div>';
+  if (!ap.length) h += '<div class="rh-box" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;"><div style="flex:1 1 320px;min-width:0;"><b>Comece conectando o celular da loja</b><div class="rt-meta">Toque em "Conectar celular de ponto", abra <b>gestmarmo.com.br/ponto.html</b> no celular e digite o código. Os funcionários aparecem de acordo com o cadastro do RH.</div></div><button class="rt-btn rt-btn-pri" onclick="ptAbrirConectar()">Conectar agora</button></div>';
+  h += '<div class="rh-kpis">'
+    + (PT.dia === hoje ? rhCard('PRESENTES HOJE', presentes + ' de ' + ativosHoje, 'bateram a entrada', ['#E2E8F0', '#0F172A']) : rhCard('FUNCIONÁRIOS', fsMes.filter(function (f) { return f.ativo; }).length, 'ativos no RH', ['#E2E8F0', '#0F172A']))
+    + rhCard('HORAS EXTRAS', ptFmt(tot.extra), ptMesNome(PT.mes).toLowerCase(), ['#E2E8F0', '#047857'])
+    + rhCard('HORAS DEVIDAS', ptFmt(tot.deve), 'atrasos e saídas antes', tot.deve ? ['#FECACA', '#B91C1C'] : ['#E2E8F0', '#334155'])
+    + rhCard('FALTAS', tot.faltas, tot.alertas ? tot.alertas + ' alerta(s) no mês' : 'nenhum alerta no mês', tot.faltas ? ['#FECACA', '#B91C1C'] : ['#E2E8F0', '#334155'])
+    + '</div>';
+  // Dia
+  h += '<div class="rh-box"><div class="rh-box-h"><h2>' + (PT.dia === hoje ? 'Hoje, ' : '') + ptDiaNome(PT.dia) + '</h2><div class="rt-acts">'
+    + '<button class="rt-btn" aria-label="Dia anterior" onclick="ptIrDia(-1)">‹</button><input type="date" class="form-input" aria-label="Escolher dia" value="' + PT.dia + '" max="' + hoje + '" onchange="if(this.value){PT.dia=this.value;renderRH();}" style="width:auto;">'
+    + '<button class="rt-btn" aria-label="Próximo dia" onclick="ptIrDia(1)"' + (PT.dia >= hoje ? ' disabled' : '') + '>›</button>'
+    + (ptPrevisto(cfg, PT.dia) ? '<button class="rt-btn" onclick="ptAbonarTodos()">Feriado (todos)</button>' : '') + '</div></div>';
+  if (!linhasDia.length) h += '<div class="ag-empty" style="padding:18px 6px;">Cadastre os funcionários no RH para acompanhar o ponto.</div>';
+  else h += '<div style="overflow-x:auto;"><table class="rh-tab"><thead><tr><th>FUNCIONÁRIO</th><th>ENTRADA</th><th>SAÍDA ALMOÇO</th><th>VOLTA ALMOÇO</th><th>SAÍDA</th><th>TRABALHADO</th><th>SALDO</th><th>SITUAÇÃO</th><th></th></tr></thead><tbody>'
+    + linhasDia.map(function (x) {
+      var r = x.r, cel = function (k) { var m = r.m[k]; if (!m) return '<td class="pt-vazio">--:--</td>'; return '<td><button class="pt-hora" onclick="ptVerFoto(\'' + m.id + '\')" title="Ver a foto">' + ptHora(m.momento) + (m.origem === 'manual' ? ' <span class="pt-man" title="Lançada no sistema: ' + gmEsc(m.motivo || '') + '">manual</span>' : (m.verificado ? '' : ' <span class="pt-man" title="Sem a verificação de movimentos">sem verif.</span>')) + '</button></td>'; };
+      return '<tr><td><b>' + gmEsc(x.f.nome) + '</b>' + (r.alertas.length ? '<div class="rt-meta" style="margin:2px 0 0;color:#B45309;">' + gmEsc(r.alertas.join(' · ')) + '</div>' : '') + (r.abono && r.st === 'Abonado' ? '<div class="rt-meta" style="margin:2px 0 0;">' + gmEsc(r.abono.motivo || '') + '</div>' : '') + '</td>'
+        + cel('entrada') + cel('saida_almoco') + cel('volta_almoco') + cel('saida')
+        + '<td>' + (r.trab != null && r.st !== 'Falta' ? ptFmt(r.trab) : '—') + '</td><td><b style="color:' + (r.saldo > 0 ? '#047857' : r.saldo < 0 ? '#B91C1C' : '#334155') + ';">' + (r.saldo != null && r.st !== 'Falta' ? ptFmt(r.saldo, true) : '—') + '</b></td>'
+        + '<td>' + (r.st ? '<span class="rt-tag ' + r.cls + '">' + gmEsc(r.st) + '</span>' : '') + '</td><td><button class="rt-btn" onclick="ptAbrirCorrigir(\'' + x.f.id + '\',\'' + PT.dia + '\')">Ajustar</button></td></tr>';
+    }).join('') + '</tbody></table></div>';
+  h += '<p class="rt-meta" style="margin:10px 2px 0;">Clique na hora para ver a foto. Tolerância de ' + (cfg.tolerancia || 0) + ' min em cada marcação; almoço de ' + ptFmt(cfg.almoco_min || 0) + ' a partir da saída.</p></div>';
+  // Mês
+  h += '<div class="rh-box"><div class="rh-box-h"><h2>Fechamento de ' + ptMesNome(PT.mes).toLowerCase() + '</h2><div class="rt-acts"><button class="rt-btn" aria-label="Mês anterior" onclick="PT.mes=ptMudaMes(PT.mes,-1);renderRH()">‹ Mês anterior</button><button class="rt-btn" aria-label="Próximo mês" onclick="PT.mes=ptMudaMes(PT.mes,1);renderRH()"' + (PT.mes >= hoje.slice(0, 7) ? ' disabled' : '') + '>Próximo mês ›</button></div></div>';
+  if (!resumos.length) h += '<div class="ag-empty" style="padding:18px 6px;">Nenhum funcionário neste mês.</div>';
+  else h += '<div style="overflow-x:auto;"><table class="rh-tab"><thead><tr><th>FUNCIONÁRIO</th><th>DIAS TRABALHADOS</th><th>HORAS</th><th>HORAS EXTRAS</th><th>HORAS DEVIDAS</th><th>SALDO</th><th>FALTAS</th><th>ALERTAS</th><th></th></tr></thead><tbody>'
+    + resumos.map(function (x) {
+      var t = x.t;
+      return '<tr><td><b>' + gmEsc(x.f.nome) + '</b></td><td>' + t.dias + '</td><td>' + ptFmt(t.trab) + '</td><td style="color:#047857;">' + ptFmt(t.extra) + '</td><td style="color:' + (t.deve ? '#B91C1C' : 'inherit') + ';">' + ptFmt(t.deve) + '</td>'
+        + '<td><b style="color:' + (t.saldo > 0 ? '#047857' : t.saldo < 0 ? '#B91C1C' : '#334155') + ';">' + ptFmt(t.saldo, true) + '</b></td><td>' + (t.faltas ? '<span class="rt-tag rt-verm">' + t.faltas + '</span>' : '0') + '</td><td>' + (t.alertas ? '<span class="rt-tag rt-amb">' + t.alertas + '</span>' : '0') + '</td>'
+        + '<td><button class="rt-btn" onclick="ptAbrirEspelho(\'' + x.f.id + '\')">Ver dia a dia</button></td></tr>';
+    }).join('') + '</tbody></table></div>';
+  h += '<p class="rt-meta" style="margin:10px 2px 0;">Saldo = horas extras − horas devidas. As faltas aparecem separadas. Dias abonados (feriado, atestado, folga combinada) não contam.</p></div>'
+    + '<p class="rt-meta" style="margin:4px 2px 30px;">Controle interno de presença e horas. Não substitui o ponto eletrônico oficial (REP) para empresas obrigadas a ter um.</p>';
+  el.innerHTML = h;
+}
+function ptQuando(iso) { if (!iso) return ''; var d = (Date.now() - new Date(iso).getTime()) / 60000; if (d < 2) return 'agora há pouco'; if (d < 60) return 'há ' + Math.round(d) + ' min'; if (d < 1440) return 'há ' + Math.round(d / 60) + ' h'; return 'em ' + new Date(iso).toLocaleDateString('pt-BR'); }
+function ptIrDia(n) { var d = ptMudaDia(PT.dia, n); if (d > ptHoje()) return; PT.dia = d; renderRH(); }
+
+// Foto de uma marcação
+async function ptVerFoto(id) {
+  var m = PT.marc.find(function (x) { return x.id === id; }); if (!m) return;
+  var f = RH.func.find(function (x) { return x.id === m.funcionario_id; }) || {};
+  var url = '';
+  if (m.foto && !m.foto_pendente) { var s = await getSB().storage.from('gestmarmo-ponto').createSignedUrl(m.foto, 600); url = s.data ? (s.data.signedUrl || s.data.signedURL) : ''; }
+  rhModal('pt-foto', 380, '<div class="rt-modal-h"><b>' + gmEsc(f.nome || '') + ' · ' + PT_NOME[m.tipo] + '</b><button class="rt-x" aria-label="Fechar" onclick="document.getElementById(\'pt-foto\').remove()">✕</button></div>'
+    + (url ? '<img src="' + url + '" alt="Foto da marcação" style="width:100%;border-radius:12px;display:block;background:#E2E8F0;aspect-ratio:3/4;object-fit:cover;">' : '<div class="ag-empty" style="padding:30px 10px;">' + (m.origem === 'manual' ? 'Marcação lançada no sistema, sem foto.' : 'A foto não chegou (o celular estava sem internet na hora).') + '</div>')
+    + '<div style="margin-top:12px;font-size:15px;"><b>' + ptHora(m.momento) + '</b> · ' + ptDiaNome(m.dia) + '</div>'
+    + '<div class="rt-meta">' + (m.origem === 'manual' ? 'Lançada no sistema. Motivo: ' + gmEsc(m.motivo || '') : (m.verificado ? 'Movimentos confirmados no celular.' : 'Sem a verificação de movimentos (o celular não carregou a verificação).')) + '</div>');
+}
+
+// Ajustar um dia: anular marcação, lançar manual, abonar
+function ptAbrirCorrigir(fid, dia) {
+  var f = RH.func.find(function (x) { return x.id === fid; }); if (!f) return;
+  var todas = PT.marc.filter(function (m) { return m.funcionario_id === fid && m.dia === dia; });
+  var lista = todas.length ? todas.map(function (m) {
+    return '<div class="rh-row" style="padding:10px 0;"><div class="rh-row-i"><b' + (m.anulada ? ' style="text-decoration:line-through;color:#94A3B8;"' : '') + '>' + PT_NOME[m.tipo] + (m.tipo === 'abono' ? '' : ' · ' + ptHora(m.momento)) + '</b><div class="rt-meta">'
+      + (m.anulada ? 'Anulada: ' + gmEsc(m.anulada_motivo || '') : m.origem === 'manual' ? 'Lançada no sistema: ' + gmEsc(m.motivo || '') : 'Celular' + (m.verificado ? ', movimentos confirmados' : ', sem verificação')) + '</div></div>'
+      + (m.anulada ? '' : (m.origem === 'app' ? '<button class="rt-btn" onclick="ptVerFoto(\'' + m.id + '\')">Foto</button><button class="rt-lnk" style="color:#B91C1C;" onclick="ptAnular(\'' + m.id + '\')">Anular</button>' : '<button class="rt-lnk" style="color:#B91C1C;" onclick="ptExcluirManual(\'' + m.id + '\')">Excluir</button>')) + '</div>';
+  }).join('') : '<div class="rt-meta" style="padding:8px 0;">Nenhuma marcação neste dia.</div>';
+  rhModal('pt-aj', 520, '<div class="rt-modal-h"><b>' + gmEsc(f.nome) + ' · ' + ptDiaNome(dia) + '</b><button class="rt-x" aria-label="Fechar" onclick="document.getElementById(\'pt-aj\').remove()">✕</button></div>'
+    + lista
+    + '<div class="rh-gt" style="margin-top:16px;">LANÇAR MARCAÇÃO NO SISTEMA</div>'
+    + '<div style="display:grid;grid-template-columns:1fr 120px;gap:10px;"><label class="rt-lbl" for="pt-tipo">Tipo<select id="pt-tipo" class="form-input">' + PT_TIPOS.map(function (k) { return '<option value="' + k + '">' + PT_NOME[k] + '</option>'; }).join('') + '<option value="abono">Abonar o dia inteiro</option></select></label>'
+    + '<label class="rt-lbl" for="pt-h">Hora<input id="pt-h" type="time" class="form-input"></label></div>'
+    + '<label class="rt-lbl" for="pt-motivo">Motivo (obrigatório)<input id="pt-motivo" class="form-input" list="pt-dl-mot" placeholder="Ex.: esqueceu de bater, atestado, feriado"></label>'
+    + '<datalist id="pt-dl-mot"><option value="Esqueceu de bater o ponto"><option value="Celular sem internet"><option value="Serviço externo (obra)"><option value="Atestado médico"><option value="Feriado"><option value="Folga combinada"><option value="Férias"></datalist>'
+    + '<div id="pt-aj-erro" class="rt-meta" style="color:#B91C1C;" role="alert"></div>'
+    + '<div class="rt-acts" style="justify-content:flex-end;margin-top:10px;"><button class="rt-btn" onclick="document.getElementById(\'pt-aj\').remove()">Fechar</button><button class="rt-btn rt-btn-pri" id="pt-aj-salvar" onclick="ptSalvarManual(\'' + fid + '\',\'' + dia + '\')">Lançar</button></div>'
+    + '<p class="rt-meta" style="margin-top:12px;">As marcações do celular não podem ser alteradas: para corrigir, anule e lance a certa com o motivo. Tudo fica registrado.</p>');
+  var sel = document.getElementById('pt-tipo'), hh = document.getElementById('pt-h');
+  sel.onchange = function () { hh.disabled = sel.value === 'abono'; };
+}
+async function ptSalvarManual(fid, dia) {
+  var tipo = document.getElementById('pt-tipo').value, hora = document.getElementById('pt-h').value, mot = document.getElementById('pt-motivo').value.trim(), er = document.getElementById('pt-aj-erro'), bt = document.getElementById('pt-aj-salvar');
+  if (tipo !== 'abono' && !hora) { er.textContent = 'Informe a hora.'; return; }
+  if (!mot) { er.textContent = 'Informe o motivo.'; return; }
+  if (tipo !== 'abono' && ptMarcsDe(fid, dia).some(function (m) { return m.tipo === tipo; })) { er.textContent = 'Já existe ' + PT_NOME[tipo].toLowerCase() + ' neste dia. Anule a antiga antes.'; return; }
+  var momento = new Date(dia + 'T' + (tipo === 'abono' ? '12:00' : hora) + ':00-03:00').toISOString();
+  bt.disabled = true;
+  var r = await getSB().from('ponto_marcacoes').insert({ empresa_id: GM.empresa.id, funcionario_id: fid, tipo: tipo, momento: momento, dia: dia, origem: 'manual', motivo: mot }).select().single();
+  if (r.error) { bt.disabled = false; er.textContent = 'Não foi possível salvar: ' + r.error.message; return; }
+  PT.marc.push(r.data || { id: 'tmp' + Date.now(), empresa_id: GM.empresa.id, funcionario_id: fid, tipo: tipo, momento: momento, dia: dia, origem: 'manual', motivo: mot });
+  document.getElementById('pt-aj')?.remove(); renderRH(); showNotif('Marcação lançada');
+}
+async function ptAnular(id) {
+  var mot = prompt('Motivo para anular esta marcação:'); if (mot == null) return; mot = mot.trim(); if (!mot) { alert('Informe o motivo.'); return; }
+  var r = await getSB().from('ponto_marcacoes').update({ anulada: true, anulada_motivo: mot }).eq('id', id);
+  if (r.error) { alert('Não foi possível anular: ' + r.error.message); return; }
+  var m = PT.marc.find(function (x) { return x.id === id; }); if (m) { m.anulada = true; m.anulada_motivo = mot; }
+  var aberto = document.getElementById('pt-aj'); if (aberto && m) ptAbrirCorrigir(m.funcionario_id, m.dia); renderRH();
+}
+async function ptExcluirManual(id) {
+  if (!confirm('Excluir esta marcação lançada no sistema?')) return;
+  var r = await getSB().from('ponto_marcacoes').delete().eq('id', id);
+  if (r.error) { alert('Não foi possível excluir: ' + r.error.message); return; }
+  var m = PT.marc.find(function (x) { return x.id === id; }); PT.marc = PT.marc.filter(function (x) { return x.id !== id; });
+  if (m && document.getElementById('pt-aj')) ptAbrirCorrigir(m.funcionario_id, m.dia); renderRH();
+}
+async function ptAbonarTodos() {
+  var mot = prompt('Abonar ' + ptDiaNome(PT.dia) + ' para todos os funcionários ativos.\nMotivo:', 'Feriado'); if (mot == null) return; mot = mot.trim(); if (!mot) return;
+  var fs = ptFuncs(PT.dia.slice(0, 7)).filter(function (f) { return f.ativo && !ptMarcsDe(f.id, PT.dia).some(function (m) { return m.tipo === 'abono'; }); });
+  if (!fs.length) return;
+  var momento = new Date(PT.dia + 'T12:00:00-03:00').toISOString();
+  var rows = fs.map(function (f) { return { empresa_id: GM.empresa.id, funcionario_id: f.id, tipo: 'abono', momento: momento, dia: PT.dia, origem: 'manual', motivo: mot }; });
+  var r = await getSB().from('ponto_marcacoes').insert(rows).select();
+  if (r.error) { alert('Não foi possível abonar: ' + r.error.message); return; }
+  PT.marc = PT.marc.concat(r.data && r.data.length ? r.data : rows); renderRH(); showNotif('Dia abonado para ' + fs.length + ' funcionário(s)');
+}
+
+// Espelho do mês de um funcionário
+function ptAbrirEspelho(fid) {
+  var f = RH.func.find(function (x) { return x.id === fid; }); if (!f) return;
+  var hoje = ptHoje(), t = ptResumoMes(f, ptDiasDoMes(PT.mes, hoje), ptPorDia(fid), PT.cfg, hoje);
+  var linhas = t.linhas.slice().reverse().map(function (r) {
+    var c = function (k) { return r.m[k] ? ptHora(r.m[k].momento) : '<span class="pt-vazio">--:--</span>'; };
+    return '<tr style="cursor:pointer;" onclick="document.getElementById(\'pt-esp\').remove();PT.dia=\'' + r.dia + '\';renderRH();window.scrollTo(0,0);"><td>' + ptDiaNome(r.dia) + '</td><td>' + c('entrada') + '</td><td>' + c('saida_almoco') + '</td><td>' + c('volta_almoco') + '</td><td>' + c('saida') + '</td>'
+      + '<td><b style="color:' + (r.saldo > 0 ? '#047857' : r.saldo < 0 ? '#B91C1C' : '#334155') + ';">' + (r.saldo != null && r.st !== 'Falta' ? ptFmt(r.saldo, true) : '—') + '</b></td><td>' + (r.st ? '<span class="rt-tag ' + r.cls + '">' + gmEsc(r.st) + '</span>' : '') + (r.alertas.length ? '<div class="rt-meta" style="margin:2px 0 0;color:#B45309;">' + gmEsc(r.alertas.join(' · ')) + '</div>' : '') + '</td></tr>';
+  }).join('');
+  rhModal('pt-esp', 860, '<div class="rt-modal-h"><b>' + gmEsc(f.nome) + ' · ' + ptMesNome(PT.mes) + '</b><button class="rt-x" aria-label="Fechar" onclick="document.getElementById(\'pt-esp\').remove()">✕</button></div>'
+    + '<div class="rt-meta" style="margin-bottom:10px;">Trabalhou ' + t.dias + ' dia(s) · ' + ptFmt(t.trab) + ' · extras ' + ptFmt(t.extra) + ' · devidas ' + ptFmt(t.deve) + ' · saldo <b>' + ptFmt(t.saldo, true) + '</b> · faltas ' + t.faltas + '</div>'
+    + '<div style="overflow-x:auto;max-height:60vh;"><table class="rh-tab" style="min-width:640px;"><thead><tr><th>DIA</th><th>ENTRADA</th><th>SAÍDA ALMOÇO</th><th>VOLTA</th><th>SAÍDA</th><th>SALDO</th><th>SITUAÇÃO</th></tr></thead><tbody>' + linhas + '</tbody></table></div>'
+    + '<p class="rt-meta" style="margin-top:10px;">Clique num dia para ver as fotos e ajustar.</p>');
+}
+
+// Horário de serviço
+function ptAbrirHorario() {
+  var c = PT.cfg, linha = function (d) {
+    var j = c.jornada[String(d)] || null;
+    return '<tr><td><label style="display:flex;gap:8px;align-items:center;cursor:pointer;"><input type="checkbox" id="pt-tr' + d + '"' + (j ? ' checked' : '') + ' onchange="document.getElementById(\'pt-i' + d + '\').disabled=document.getElementById(\'pt-f' + d + '\').disabled=!this.checked"> ' + PT_DIAS_SEM[d] + '</label></td>'
+      + '<td><input type="time" id="pt-i' + d + '" class="form-input" aria-label="Entrada ' + PT_DIAS_SEM[d] + '" value="' + (j ? j.ini : '08:00') + '"' + (j ? '' : ' disabled') + '></td><td><input type="time" id="pt-f' + d + '" class="form-input" aria-label="Saída ' + PT_DIAS_SEM[d] + '" value="' + (j ? j.fim : '17:00') + '"' + (j ? '' : ' disabled') + '></td></tr>';
+  };
+  rhModal('pt-hor', 520, '<div class="rt-modal-h"><b>Horário de serviço</b><button class="rt-x" aria-label="Fechar" onclick="document.getElementById(\'pt-hor\').remove()">✕</button></div>'
+    + '<div class="rt-meta" style="margin-bottom:8px;">Vale para todos os funcionários. Marque os dias de trabalho.</div>'
+    + '<table class="rh-tab" style="min-width:0;"><thead><tr><th>DIA</th><th>ENTRADA</th><th>SAÍDA</th></tr></thead><tbody>' + [1, 2, 3, 4, 5, 6, 0].map(linha).join('') + '</tbody></table>'
+    + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;">'
+    + '<label class="rt-lbl" for="pt-alm">Almoço (minutos)<input id="pt-alm" type="number" min="0" max="240" class="form-input" value="' + (c.almoco_min || 0) + '"></label>'
+    + '<label class="rt-lbl" for="pt-tol">Tolerância (minutos)<input id="pt-tol" type="number" min="0" max="30" class="form-input" value="' + (c.tolerancia || 0) + '"></label></div>'
+    + '<div class="rt-meta">O almoço conta a partir da hora em que o funcionário bate a saída. A tolerância vale para cada marcação: dentro dela, não conta extra nem desconto.</div>'
+    + '<div id="pt-hor-erro" class="rt-meta" style="color:#B91C1C;" role="alert"></div>'
+    + '<div class="rt-acts" style="justify-content:flex-end;margin-top:12px;"><button class="rt-btn" onclick="document.getElementById(\'pt-hor\').remove()">Cancelar</button><button class="rt-btn rt-btn-pri" id="pt-hor-salvar" onclick="ptSalvarHorario()">Salvar</button></div>');
+}
+async function ptSalvarHorario() {
+  var jor = {}, er = document.getElementById('pt-hor-erro');
+  for (var d = 0; d < 7; d++) {
+    if (!document.getElementById('pt-tr' + d).checked) continue;
+    var i = document.getElementById('pt-i' + d).value, f = document.getElementById('pt-f' + d).value;
+    if (!i || !f || f <= i) { er.textContent = 'Confira o horário de ' + PT_DIAS_SEM[d] + ': a saída tem que ser depois da entrada.'; return; }
+    jor[String(d)] = { ini: i, fim: f };
+  }
+  var alm = Math.max(0, Math.min(240, parseInt(document.getElementById('pt-alm').value, 10) || 0)), tol = Math.max(0, Math.min(30, parseInt(document.getElementById('pt-tol').value, 10) || 0));
+  var bt = document.getElementById('pt-hor-salvar'); bt.disabled = true;
+  var r = await getSB().from('ponto_config').upsert({ empresa_id: GM.empresa.id, jornada: jor, almoco_min: alm, tolerancia: tol, atualizado_em: new Date().toISOString() }, { onConflict: 'empresa_id' });
+  if (r.error) { bt.disabled = false; er.textContent = 'Não foi possível salvar: ' + r.error.message; return; }
+  PT.cfg = Object.assign({}, PT.cfg, { jornada: jor, almoco_min: alm, tolerancia: tol }); PT.temCfg = true;
+  document.getElementById('pt-hor')?.remove(); renderRH(); showNotif('Horário salvo');
+}
+
+// Conectar celular de ponto
+async function ptAbrirConectar() {
+  var lista = function () {
+    return PT.aparelhos.length ? '<div class="rh-gt" style="margin-top:18px;">CELULARES CONECTADOS</div>' + PT.aparelhos.map(function (a) { return '<div class="rh-row" style="padding:8px 0;"><div class="rh-row-i"><b>' + gmEsc(a.nome) + '</b><div class="rt-meta">Conectado em ' + new Date(a.criado_em).toLocaleDateString('pt-BR') + (a.ultimo_uso ? ' · usado ' + ptQuando(a.ultimo_uso) : '') + '</div></div><button class="rt-lnk" style="color:#B91C1C;" onclick="ptDesconectar(\'' + a.id + '\')">Desconectar</button></div>'; }).join('') : '';
+  };
+  rhModal('pt-con', 460, '<div class="rt-modal-h"><b>Conectar celular de ponto</b><button class="rt-x" aria-label="Fechar" onclick="document.getElementById(\'pt-con\').remove()">✕</button></div>'
+    + '<ol class="pt-passos"><li>No celular da loja, abra <b>gestmarmo.com.br/ponto.html</b></li><li>Digite o código abaixo</li><li>No navegador do celular, use "Adicionar à tela inicial" para virar um ícone</li></ol>'
+    + '<div id="pt-codigo" class="pt-codigo" aria-live="polite">Gerando código...</div><div class="rt-meta" style="text-align:center;" id="pt-cod-sub"></div>' + lista());
+  var r = await getSB().rpc('ponto_gerar_codigo');
+  var el = document.getElementById('pt-codigo'); if (!el) return;
+  if (r.error) { el.className = 'rt-aviso'; el.textContent = /function|does not exist|schema cache/i.test(r.error.message) ? 'Rode o arquivo gestmarmo_ponto.sql no Supabase (SQL Editor) uma vez.' : r.error.message; return; }
+  el.textContent = String(r.data).replace(/(\d{3})(\d{3})/, '$1 $2');
+  document.getElementById('pt-cod-sub').textContent = 'Vale por 15 minutos e só pode ser usado uma vez.';
+}
+async function ptDesconectar(id) {
+  if (!confirm('Desconectar este celular? Ele para de marcar o ponto na hora.')) return;
+  var r = await getSB().from('ponto_aparelhos').update({ ativo: false }).eq('id', id);
+  if (r.error) { alert('Não foi possível desconectar: ' + r.error.message); return; }
+  PT.aparelhos = PT.aparelhos.filter(function (a) { return a.id !== id; });
+  document.getElementById('pt-con')?.remove(); renderRH(); showNotif('Celular desconectado');
+}
+
+// Planilha do fechamento (abre no Excel)
+function ptBaixarCSV() {
+  var hoje = ptHoje(), dias = ptDiasDoMes(PT.mes, hoje), q = function (v) { v = String(v == null ? '' : v); return /[;"\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  var L = [['Fechamento do ponto', ptMesNome(PT.mes), (GM.empresa && GM.empresa.nome) || ''].map(q).join(';'), '', ['Funcionário', 'Dias trabalhados', 'Horas', 'Horas extras', 'Horas devidas', 'Saldo', 'Faltas'].join(';')];
+  var det = [['Funcionário', 'Dia', 'Entrada', 'Saída almoço', 'Volta almoço', 'Saída', 'Trabalhado', 'Saldo', 'Situação', 'Alertas'].join(';')];
+  ptFuncs(PT.mes).forEach(function (f) {
+    var t = ptResumoMes(f, dias, ptPorDia(f.id), PT.cfg, hoje);
+    L.push([f.nome, t.dias, ptFmt(t.trab), ptFmt(t.extra), ptFmt(t.deve), ptFmt(t.saldo, true), t.faltas].map(q).join(';'));
+    t.linhas.forEach(function (r) {
+      if (!r.st && !PT_TIPOS.some(function (k) { return r.m[k]; })) return;
+      det.push([f.nome, r.dia.split('-').reverse().join('/'), r.m.entrada ? ptHora(r.m.entrada.momento) : '', r.m.saida_almoco ? ptHora(r.m.saida_almoco.momento) : '', r.m.volta_almoco ? ptHora(r.m.volta_almoco.momento) : '', r.m.saida ? ptHora(r.m.saida.momento) : '',
+        r.trab != null && r.st !== 'Falta' ? ptFmt(r.trab) : '', r.saldo != null && r.st !== 'Falta' ? ptFmt(r.saldo, true) : '', r.st + (r.abono ? ' (' + (r.abono.motivo || '') + ')' : ''), r.alertas.join(' / ')].map(q).join(';'));
+    });
+  });
+  var csv = '\ufeff' + L.concat(['', 'Dia a dia'], det).join('\r\n');
+  var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = 'ponto_' + PT.mes + '.csv'; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
 }
 
 // ── cadastro do funcionário ──
@@ -5858,7 +6197,7 @@ async function gmTutorialIniciar(u) {
 function gmTourMarcarVisto() { localStorage.setItem(gmTourChave(), '1'); try { syncConfigToSupabase(gmTourChave(), { visto: new Date().toISOString() }); } catch (e) {} }
 function gmTourMontarPassos() {
   var ordem = ['kanban-comercial', 'btn-new-order', 'retornos', 'kanban-producao', 'agenda', 'crm', 'financeiro', 'dashboard', 'rh', 'ia', 'configuracoes'];
-  var dono = GM.usuario && GM.usuario.perfil === 'dono';
+  var dono = gmGestor();
   return ordem.filter(function (id) {
     if (dono && (id === 'crm' || id === 'dashboard' || id === 'rh')) return false; // o dono vê esses depois, sem alongar o tour
     if (id === 'btn-new-order') return !!document.getElementById('nav-kanban-comercial');
@@ -5867,7 +6206,7 @@ function gmTourMontarPassos() {
 }
 function gmBoasVindas() {
   document.getElementById('gm-bv')?.remove();
-  var passos = gmTourMontarPassos(), dono = GM.usuario.perfil === 'dono';
+  var passos = gmTourMontarPassos(), dono = gmGestor();
   var nome = String(GM.usuario.nome || '').split(' ')[0] || '';
   var m = document.createElement('div'); m.id = 'gm-bv'; m.className = 'rt-modal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-labelledby', 'gm-bv-t');
   m.innerHTML = '<div class="gm-bv-box"><div class="gm-bv-top"><div class="gm-bv-logo">' + gmIcone('materiais', 26) + '<span>Gest<span style="color:#10A36B;">Marmo</span></span></div>'
@@ -5922,7 +6261,7 @@ function gmTourFim(concluiu) {
   gmTourFecharUI();
   var sb = document.getElementById('sidebar');
   if (window.innerWidth < 768 && sb && sb.classList.contains('open') && typeof toggleSidebar === 'function') toggleSidebar();
-  if (GM.usuario && GM.usuario.perfil === 'dono' && document.getElementById('nav-kanban-comercial')) { gmAbrirKanban('comercial'); if (gmPPFlag() !== 'fim') localStorage.removeItem('gm_pp_oculto'); gmRenderPrimeirosPassos(); }
+  if (gmGestor() && document.getElementById('nav-kanban-comercial')) { gmAbrirKanban('comercial'); if (gmPPFlag() !== 'fim') localStorage.removeItem('gm_pp_oculto'); gmRenderPrimeirosPassos(); }
   if (concluiu) showNotif('Tour concluído. Você pode rever quando quiser.', 'success');
 }
 window.addEventListener('resize', function () { if (document.getElementById('gm-tour-box')) gmTourMostrar(); });
@@ -5942,7 +6281,7 @@ function gmPrimeirosPassos() {
 }
 function gmRenderPrimeirosPassos() {
   var host = document.getElementById('gm-pp'); if (!host) return;
-  if (!GM.usuario || GM.usuario.perfil !== 'dono' || gmPPFlag() === 'fim') { host.innerHTML = ''; return; }
+  if (!gmGestor() || gmPPFlag() === 'fim') { host.innerHTML = ''; return; }
   var itens = gmPrimeirosPassos(), feitos = itens.filter(function (i) { return i.ok; }).length, prox = itens.findIndex(function (i) { return !i.ok; });
   if (feitos === itens.length) {
     host.innerHTML = '<section class="gm-pp gm-pp-ok" aria-label="Primeiros passos"><div><b>Tudo pronto!</b> A ' + gmEsc(gmEmpresaNome()) + ' está com tudo configurado para usar o GestMarmo.</div><button class="rt-btn" onclick="localStorage.setItem(\'gm_pp_oculto\',\'fim\');try{syncConfigToSupabase(\'gm_pp_oculto\',\'fim\')}catch(e){};gmRenderPrimeirosPassos()">Fechar</button></section>';
@@ -7187,7 +7526,7 @@ async function gmIniciarSessao(user) {
     await Promise.all([
       gmCarregarEquipe(),
       carregarRetornos(),
-      (u.perfil === 'dono') ? carregarRH().catch(function () {}) : null,
+      (u.perfil === 'dono' || u.perfil === 'gerente') ? carregarRH().catch(function () {}) : null,
       (typeof carregarConfigsDoSupabase === 'function') ? carregarConfigsDoSupabase() : null,
       (typeof carregarContasPagarDoSupabase === 'function') ? carregarContasPagarDoSupabase() : null,
       (typeof carregarOrcamentosDoSupabase === 'function') ? carregarOrcamentosDoSupabase() : null
@@ -7197,7 +7536,7 @@ async function gmIniciarSessao(user) {
   var nome = u.nome || u.email;
   if (u.perfil === 'acabador') { localStorage.setItem('mf_acabador_nome', nome); selecionarAcabador(nome); return true; }
   if (u.perfil === 'serrador') { localStorage.setItem('mf_serrador_nome', nome); window._serradorOk = true; }
-  var _ok = ativarSessao(u.perfil);
+  var _ok = ativarSessao(u.perfil === 'gerente' ? 'dono' : u.perfil);
   setTimeout(function () { gmTutorialIniciar(u); }, 1500);
   return _ok;
 }
@@ -16656,8 +16995,8 @@ async function limparDados(tipo) {
   }
 }
 
-const GM_PERFIS = [['dono','👑 Dono'],['comercial','💼 Comercial'],['financeiro','💰 Financeiro'],['medidor','📐 Medidor'],['producao','⚙️ Encarregado'],['serrador','🪚 Serrador'],['acabador','✂️ Acabador']];
-function gmOpcoesPerfil(sel) { return GM_PERFIS.map(function(p){ return '<option value="' + p[0] + '"' + (p[0] === sel ? ' selected' : '') + '>' + p[1] + '</option>'; }).join(''); }
+const GM_PERFIS = [['dono','👑 Dono'],['gerente','🧭 Gerente'],['comercial','💼 Comercial'],['financeiro','💰 Financeiro'],['medidor','📐 Medidor'],['producao','⚙️ Encarregado'],['serrador','🪚 Serrador'],['acabador','✂️ Acabador']];
+function gmOpcoesPerfil(sel) { return GM_PERFIS.filter(function(p){ return !(gmSouGerente() && p[0] === 'dono' && sel !== 'dono'); }).map(function(p){ return '<option value="' + p[0] + '"' + (p[0] === sel ? ' selected' : '') + '>' + p[1] + '</option>'; }).join(''); }
 function gmCard(titulo, sub, corpo) {
   return '<div style="background:white;border-radius:14px;box-shadow:var(--shadow);padding:20px;margin-bottom:16px;">'
     + '<div style="font-size:15px;font-weight:700;color:var(--stone);margin-bottom:4px;">' + titulo + '</div>'
@@ -16679,12 +17018,12 @@ async function renderSenhas() {
   GM.equipe = (ru.data || []).map(u => ({ id:u.id, nome:u.nome, email:u.email, perfil:u.perfil, ativo:u.ativo }));
   const eu = GM.usuario ? GM.usuario.id : '';
   const pessoas = (ru.data || []).map(u => {
-    const souEu = u.id === eu;
+    const souEu = u.id === eu, travado = souEu || (gmSouGerente() && u.perfil === 'dono');
     return '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:' + (u.ativo ? '#F8FAFC' : '#fdecea') + ';border-radius:10px;padding:10px 14px;margin-bottom:8px;">'
       + '<div style="flex:1;min-width:180px;"><div style="font-weight:700;color:var(--stone);">' + gmEsc(u.nome || '—') + (souEu ? ' <span style="font-size:11px;color:var(--gold);">(você)</span>' : '') + (u.ativo ? '' : ' <span style="font-size:11px;color:#c0392b;">desativado</span>') + '</div>'
       + '<div style="font-size:12px;color:#64748B;">' + gmEsc(u.email) + '</div></div>'
-      + '<select class="form-input" style="width:170px;" ' + (souEu ? 'disabled title="Você não pode mudar o seu próprio perfil"' : 'onchange="gmAlterarPerfil(\'' + u.id + '\', this.value)"') + '>' + gmOpcoesPerfil(u.perfil) + '</select>'
-      + (souEu ? '' : '<button onclick="gmAtivarUsuario(\'' + u.id + '\',' + (!u.ativo) + ')" style="background:' + (u.ativo ? '#fdecea;color:#c0392b' : '#ECFDF5;color:#047857') + ';border:none;padding:8px 12px;border-radius:8px;cursor:pointer;font-size:12px;font-weight:600;">' + (u.ativo ? 'Desativar' : 'Reativar') + '</button>')
+      + '<select class="form-input" style="width:170px;" ' + (travado ? 'disabled title="' + (souEu ? 'Você não pode mudar o seu próprio perfil' : 'Só o dono pode mudar o acesso de outro dono') + '"' : 'onchange="gmAlterarPerfil(\'' + u.id + '\', this.value)"') + '>' + gmOpcoesPerfil(u.perfil) + '</select>'
+      + (travado ? '' : '<button onclick="gmAtivarUsuario(\'' + u.id + '\',' + (!u.ativo) + ')" style="background:' + (u.ativo ? '#fdecea;color:#c0392b' : '#ECFDF5;color:#047857') + ';border:none;padding:8px 12px;border-radius:8px;cursor:pointer;font-size:12px;font-weight:600;">' + (u.ativo ? 'Desativar' : 'Reativar') + '</button>')
       + '</div>';
   }).join('');
   const convites = (rc.data || []).map(c =>
