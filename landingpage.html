@@ -71,6 +71,9 @@ h2{font-size:clamp(32px,4.2vw,52px);font-weight:800;max-width:15em}
 .menu{display:flex;align-items:center;gap:30px}
 .menu a.lk{text-decoration:none;font-weight:600;font-size:17px;color:var(--cinza)}
 .menu a.lk:hover{color:var(--granito)}
+.btn-entrar{white-space:nowrap;text-decoration:none;font-weight:600;font-size:17px;color:var(--cinza)}
+.btn-entrar:hover{color:var(--granito)}
+.btn-entrar:focus-visible{outline:3px solid var(--esm);outline-offset:2px}
 .menu .btn{padding:12px 18px;font-size:16px}
 
 /* hero */
@@ -233,6 +236,7 @@ footer a:hover{text-decoration:underline}
   body{font-size:18px}
   .bloco{padding:80px 0}
   .menu a.lk{display:none}
+  .so-pc{display:none}
   .hero{padding:48px 0 72px}
   .hero-grid,.peca-grid,.ia-grid,.quem-grid{grid-template-columns:1fr;gap:44px}
   .cards{grid-template-columns:1fr 1fr}
@@ -252,6 +256,9 @@ footer a:hover{text-decoration:underline}
   .planos{grid-template-columns:1fr}
 }
 @media (max-width:560px){
+  .btn-entrar{font-size:16px}
+  .menu{gap:8px}
+  .marca{font-size:20px}
   .hero-video .tela-cel video{aspect-ratio:9/16;border-radius:14px}
   .wrap{padding:0 20px}
   .acoes .btn{width:100%;justify-content:center}
@@ -282,6 +289,7 @@ footer a:hover{text-decoration:underline}
       <a class="lk" href="#planos">Planos</a>
       <a class="lk" href="#duvidas">Dúvidas</a>
       <a class="btn btn-wa js-whats" href="#" data-origem="topo"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.75-.86-2.02-.96-.27-.1-.47-.15-.67.15-.2.3-.77.96-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.25-.46-2.38-1.47-.88-.79-1.47-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.75-.72 2-1.41.25-.69.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35M12.05 21.8h-.01a9.8 9.8 0 0 1-5-1.37l-.36-.21-3.72.98 1-3.63-.24-.37a9.8 9.8 0 0 1-1.5-5.23c0-5.42 4.42-9.84 9.85-9.84a9.8 9.8 0 0 1 6.96 2.89 9.8 9.8 0 0 1 2.88 6.96c0 5.43-4.42 9.84-9.84 9.84m8.38-18.22A11.77 11.77 0 0 0 12.05 0C5.5 0 .17 5.33.17 11.88c0 2.1.55 4.14 1.59 5.94L.07 24l6.33-1.66a11.86 11.86 0 0 0 5.65 1.44h.01c6.55 0 11.88-5.33 11.88-11.88 0-3.17-1.24-6.16-3.49-8.4"/></svg><span>Falar no WhatsApp</span></a>
+      <a class="btn-entrar" href="/">Entrar<span class="so-pc"> no sistema</span></a>
     </nav>
   </div>
 </header>
@@ -529,7 +537,6 @@ footer a:hover{text-decoration:underline}
 <footer>
   <div class="wrap">
     <span>© <span id="ano">2026</span> GestMarmo, sistema de gestão para marmorarias</span>
-    <a href="/">Já é cliente? Entrar no sistema</a>
   </div>
 </footer>
 
