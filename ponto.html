@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GestMarmo Ponto</title>
+<meta name="theme-color" content="#0F1B2D">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ponto">
+<link rel="manifest" href="ponto.webmanifest">
+<link rel="icon" href="ponto-icone-192.png">
+<link rel="apple-touch-icon" href="ponto-icone-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.3/dist/umd/supabase.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:Inter,system-ui,sans-serif;background:#F1F3F5;color:#1B2430;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #34C08D;outline-offset:2px}
+.tela{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+.escura{background:#0F1B2D;color:#fff}
+.topo{background:#0F1B2D;color:#fff;padding:calc(22px + env(safe-area-inset-top)) 20px 22px;display:flex;flex-direction:column;gap:10px}
+.topo-l{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.marca{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px}
+.marca svg{width:26px;height:26px}
+.emp{font-size:14px;color:#A9B5C3;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.relogio{font-size:56px;font-weight:800;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.data{font-size:16px;color:#A9B5C3}
+.tit{padding:20px 18px 0;font-size:20px;font-weight:700}
+.grade{padding:14px 18px 24px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (min-width:640px){.grade{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.pess{text-align:left;background:#fff;border:1px solid #DCE2E8;border-radius:14px;padding:14px;min-height:100px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;color:inherit}
+.pess:active{background:#F7F9FA}
+.ini{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:#E8F6F0;color:#0A7F58;font-weight:800;font-size:15px}
+.pess b{display:block;font-size:17px;color:#0F1B2D;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pess small{display:block;font-size:13px;color:#556070;margin-top:2px}
+.pess.fim{opacity:.6}
+.rod{margin-top:auto;padding:12px 18px calc(18px + env(safe-area-inset-bottom));font-size:13px;color:#556070;text-align:center}
+.caixa{padding:calc(48px + env(safe-area-inset-top)) 24px calc(26px + env(safe-area-inset-bottom));display:flex;flex-direction:column;flex:1;max-width:520px;width:100%;margin:0 auto}
+h1{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
+.sub{margin-top:12px;font-size:16px;line-height:1.5;color:#A9B5C3}
+.claro .sub{color:#556070}
+.cod{margin-top:30px;width:100%;height:64px;border-radius:14px;border:2px solid #34C08D;background:#fff;color:#0F1B2D;font:800 32px Inter,sans-serif;letter-spacing:.5em;text-align:center;padding-left:.5em}
+.btn{height:56px;border:0;border-radius:14px;background:#0E9F6E;color:#fff;font-weight:700;font-size:17px;padding:0 18px;width:100%}
+.btn:disabled{opacity:.6}
+.btn2{height:52px;border-radius:14px;background:transparent;border:1.5px solid rgba(255,255,255,.28);color:#fff;font-weight:600;font-size:16px;padding:0 16px;width:100%}
+.claro .btn2{border-color:#CBD2DA;color:#0F1B2D;background:#fff}
+.erro{margin-top:14px;font-size:15px;color:#FCA5A5;min-height:20px}
+.claro .erro{color:#B42318}
+.aviso{margin-top:auto;display:flex;gap:12px;align-items:flex-start;background:rgba(255,255,255,.06);border-radius:14px;padding:14px;font-size:14px;line-height:1.45;color:#DCE3EA}
+.cam-top{padding:calc(16px + env(safe-area-inset-top)) 16px 0;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.voltar{width:48px;height:48px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:transparent;color:#fff;display:flex;align-items:center;justify-content:center}
+.cam-q{text-align:right}.cam-q b{display:block;font-size:17px}.cam-q span{font-size:14px;color:#A9B5C3}
+.cam{position:relative;margin:16px 16px 0;border-radius:22px;overflow:hidden;background:#1B2A40;aspect-ratio:3/4;max-height:58vh}
+.cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.oval{position:absolute;left:50%;top:47%;width:62%;height:66%;transform:translate(-50%,-50%);border-radius:50%;border:4px solid #CBD2DA;box-shadow:0 0 0 9999px rgba(15,27,45,.45);transition:border-color .2s}
+.oval.ok{border-color:#34C08D}
+.vivo{position:absolute;left:12px;top:12px;display:flex;align-items:center;gap:8px;background:rgba(15,27,45,.75);border-radius:99px;padding:7px 12px;font-size:13px;font-weight:600}
+.vivo i{width:9px;height:9px;border-radius:50%;background:#F04438}
+.instr{padding:20px 18px 0;text-align:center}
+.instr h2{font-size:26px;font-weight:800;letter-spacing:-.02em}
+.passos{margin-top:14px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.passo{border:1px solid rgba(255,255,255,.25);border-radius:99px;padding:8px 12px;font-size:14px;color:#A9B5C3}
+.passo.at{background:#fff;color:#0F1B2D;font-weight:700;border-color:#fff}
+.passo.feito{background:#0E9F6E;color:#fff;border-color:#0E9F6E;font-weight:600}
+.dica{margin-top:12px;font-size:14px;color:#A9B5C3;line-height:1.45;min-height:40px}
+.ok-ic{width:96px;height:96px;border-radius:50%;background:#0E9F6E;display:flex;align-items:center;justify-content:center;margin:20px auto 0}
+.ok-ic.amb{background:#D97706}
+.card{margin-top:28px;background:#fff;border:1px solid #DCE2E8;border-radius:18px;padding:16px;display:flex;gap:16px;align-items:center}
+.card img{width:84px;height:112px;border-radius:12px;object-fit:cover;background:#CBD2DA;flex-shrink:0}
+.hora{font-size:40px;font-weight:800;letter-spacing:-.03em;color:#0F1B2D;font-variant-numeric:tabular-nums}
+.marcs{margin-top:16px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.marc{background:#fff;border:1px solid #DCE2E8;border-radius:12px;padding:10px 6px;text-align:center;font-size:12px;color:#556070}
+.marc b{display:block;font-size:16px;color:#0F1B2D;margin-top:2px;font-variant-numeric:tabular-nums}
+.marc.on{background:#0F1B2D;border-color:#0F1B2D;color:#A9B5C3}.marc.on b{color:#fff}
+.centro{text-align:center}
+.pilha{display:flex;flex-direction:column;gap:12px;margin-top:26px}
+.carreg{display:flex;align-items:center;justify-content:center;flex:1;color:#A9B5C3;font-size:16px}
+</style>
+</head>
+<body>
+<main id="app" class="tela escura"><div class="carreg">Abrindo o ponto...</div></main>
+
+<script>
+var SUPABASE_URL = 'https://lzfixqihtynyvzivswff.supabase.co';
+var SUPABASE_KEY = 'sb_publishable_Ddgv-fXNLVQF3NnqgtFlvg_aX7ipOnc';
+var MP_URL = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.5.0';
+var MP_MODELO = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
+var TZ = 'America/Sao_Paulo';
+var TIPOS = { entrada: 'Entrada', saida_almoco: 'Saída para o almoço', volta_almoco: 'Volta do almoço', saida: 'Saída' };
+var CURTO = { entrada: 'Entrada', saida_almoco: 'Almoço', volta_almoco: 'Volta', saida: 'Saída' };
+var LOGO = '<svg viewBox="0 0 64 64" aria-hidden="true"><polygon points="32,6 58,19 32,32 6,19" fill="#0E9F6E"/><polygon points="6,27 32,40 58,27 58,33 32,46 6,33" fill="#94A3B8"/><polygon points="6,40 32,53 58,40 58,46 32,59 6,46" fill="#CBD2DA"/></svg>';
+
+var sb = null, P = { token: null, dados: null, offset: 0, func: null, tipo: null, stream: null, raf: 0, timers: [] };
+var MP = { lm: null, carregando: null, falhou: false };
+
+function ler(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function gravar(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function agora() { return new Date(Date.now() + P.offset); }
+function hhmm(d) { return new Date(d).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: TZ }); }
+function dataLonga(d) { var s = d.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: TZ }); return s.charAt(0).toUpperCase() + s.slice(1); }
+function iniciais(n) { var p = String(n || '?').trim().split(/\s+/); return ((p[0] || '?')[0] + (p.length > 1 ? p[p.length - 1][0] : '')).toUpperCase(); }
+function limparTimers() { P.timers.forEach(clearInterval); P.timers.forEach(clearTimeout); P.timers = []; }
+function tela(cls, html) { limparTimers(); pararCamera(); var a = document.getElementById('app'); a.className = 'tela ' + cls; a.innerHTML = html; window.scrollTo(0, 0); }
+function msgErro(e) { var m = (e && (e.message || e.error_description)) || String(e || ''); if (/Failed to fetch|NetworkError|network/i.test(m)) return 'Sem internet. A marcação não foi registrada. Confira o Wi-Fi ou os dados móveis e tente de novo.'; return m; }
+
+// ── Ligação com o servidor ──
+async function rpc(nome, args) {
+  var r = await sb.rpc(nome, args);
+  if (r.error) { if (/APARELHO_DESCONECTADO/.test(r.error.message)) { gravar('gm_ponto_token', null); P.token = null; telaParear('Este celular foi desconectado da marmoraria. Peça um código novo ao dono.'); throw new Error('desconectado'); } throw r.error; }
+  return r.data;
+}
+async function carregar() {
+  var antes = Date.now(); var d = await rpc('ponto_equipe', { p_token: P.token }); var depois = Date.now();
+  P.offset = new Date(d.agora).getTime() - (antes + depois) / 2; P.dados = d; return d;
+}
+
+// ── Regras do dia ──
+function marcsDe(f) { var m = {}; (f.marcacoes || []).forEach(function (x) { m[x.tipo] = x.momento; }); return m; }
+function proximas(f) {
+  var m = marcsDe(f);
+  if (m.saida) return [];
+  if (!m.entrada) return ['entrada'];
+  if (m.saida_almoco && !m.volta_almoco) return ['volta_almoco'];
+  if (m.volta_almoco) return ['saida'];
+  return ['saida_almoco', 'saida'];
+}
+function situacao(f) {
+  var m = marcsDe(f), cfg = (P.dados && P.dados.config) || {};
+  if (m.saida) return 'Saiu ' + hhmm(m.saida);
+  if (m.volta_almoco) return 'Voltou ' + hhmm(m.volta_almoco);
+  if (m.saida_almoco) return 'No almoço · volta ' + hhmm(new Date(m.saida_almoco).getTime() + (cfg.almoco_min || 60) * 60000);
+  if (m.entrada) return 'Entrou ' + hhmm(m.entrada);
+  return 'Ainda não marcou';
+}
+
+// ── Telas ──
+function telaParear(msg) {
+  tela('escura', '<div class="caixa">' + LOGO.replace('<svg', '<svg width="52" height="52"')
+    + '<h1 style="margin-top:22px;">Conectar este celular à sua marmoraria</h1>'
+    + '<p class="sub">No GestMarmo, vá em RH → Ponto e toque em "Conectar celular de ponto". Digite aqui o código que aparecer.</p>'
+    + '<label for="cod" style="display:block;margin-top:28px;font-size:14px;font-weight:600;color:#DCE3EA;">Código de 6 dígitos</label>'
+    + '<input id="cod" class="cod" style="margin-top:10px;" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" aria-describedby="par-erro">'
+    + '<div id="par-erro" class="erro" role="alert">' + esc(msg || '') + '</div>'
+    + '<button id="par-btn" class="btn" style="margin-top:10px;" onclick="parear()">Conectar</button>'
+    + '<div class="aviso" style="margin-top:28px;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#34C08D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><div>Só precisa fazer isso uma vez. Depois, este celular marca o ponto só da sua marmoraria. Perdeu o aparelho? Desconecte pelo GestMarmo.</div></div></div>');
+  var i = document.getElementById('cod');
+  i.addEventListener('input', function () { i.value = i.value.replace(/\D/g, '').slice(0, 6); if (i.value.length === 6) parear(); });
+  i.focus();
+}
+async function parear() {
+  var i = document.getElementById('cod'), b = document.getElementById('par-btn'), e = document.getElementById('par-erro');
+  if (!i || b.disabled) return;
+  if (i.value.length !== 6) { e.textContent = 'Digite os 6 números do código.'; return; }
+  b.disabled = true; b.textContent = 'Conectando...'; e.textContent = '';
+  try {
+    var r = await rpc('ponto_parear', { p_codigo: i.value, p_nome: 'Celular da loja' });
+    P.token = r.token; gravar('gm_ponto_token', r.token);
+    await telaInicio();
+  } catch (x) { if (String(x.message) === 'desconectado') return; e.textContent = msgErro(x); b.disabled = false; b.textContent = 'Conectar'; }
+}
+
+async function telaInicio(semCarregar) {
+  if (!semCarregar) {
+    try { await carregar(); } catch (x) {
+      if (String(x.message) === 'desconectado') return;
+      tela('escura', '<div class="caixa centro"><h1 style="margin-top:40px;">Não consegui abrir o ponto</h1><p class="sub">' + esc(msgErro(x)) + '</p><div class="pilha"><button class="btn" onclick="telaInicio()">Tentar de novo</button></div></div>');
+      return;
+    }
+  }
+  var d = P.dados;
+  var cards = (d.equipe || []).map(function (f, i) {
+    var fim = !proximas(f).length;
+    return '<button type="button" class="pess' + (fim ? ' fim' : '') + '" onclick="escolher(' + i + ')"><span class="ini" aria-hidden="true">' + esc(iniciais(f.nome)) + '</span><span><b>' + esc(f.nome) + '</b><small>' + esc(situacao(f)) + '</small></span></button>';
+  }).join('');
+  tela('claro', '<header class="topo"><div class="topo-l"><div class="marca">' + LOGO + 'Ponto</div><div class="emp">' + esc(d.empresa) + '</div></div>'
+    + '<div class="relogio" id="relogio" aria-live="off">' + hhmm(agora()) + '</div><div class="data" id="data">' + dataLonga(agora()) + '</div></header>'
+    + '<h2 class="tit">' + (cards ? 'Toque no seu nome' : 'Nenhum funcionário ativo') + '</h2>'
+    + (cards ? '<div class="grade">' + cards + '</div>' : '<p class="sub" style="padding:8px 18px;color:#556070;">Cadastre os funcionários no RH do GestMarmo para eles aparecerem aqui.</p>')
+    + '<p class="rod">A hora vem do servidor. A foto fica só com o dono.</p>');
+  P.timers.push(setInterval(function () { var r = document.getElementById('relogio'); if (r) { r.textContent = hhmm(agora()); document.getElementById('data').textContent = dataLonga(agora()); } }, 1000));
+  P.timers.push(setInterval(function () { carregar().then(function () { if (document.getElementById('relogio')) telaInicio(true); }).catch(function () {}); }, 60000));
+  manterTelaLigada(); carregarMP().catch(function () {});
+}
+
+function escolher(i) {
+  var f = P.dados.equipe[i]; P.func = f;
+  var prox = proximas(f);
+  if (!prox.length) return telaAviso('Você já marcou a saída hoje', 'Até amanhã, ' + f.nome.split(' ')[0] + '!', 'ok');
+  if (prox.length > 1) {
+    return tela('escura', '<div class="caixa"><h1>' + esc(f.nome) + '</h1><p class="sub">Entrou às ' + hhmm(marcsDe(f).entrada) + '. O que você vai marcar agora?</p>'
+      + '<div class="pilha"><button class="btn" onclick="marcar(\'saida_almoco\')">Saída para o almoço</button><button class="btn2" onclick="marcar(\'saida\')">Saída (fim do dia)</button><button class="btn2" onclick="telaInicio(true)">Voltar</button></div></div>');
+  }
+  marcar(prox[0]);
+}
+
+function marcar(tipo, forcar) {
+  P.tipo = tipo; var f = P.func, cfg = P.dados.config || {};
+  if (tipo === 'volta_almoco' && !forcar) {
+    var sa = new Date(marcsDe(f).saida_almoco).getTime(), volta = sa + (cfg.almoco_min || 60) * 60000, libera = volta - (cfg.tolerancia || 0) * 60000;
+    if (agora().getTime() < libera) {
+      var falta = Math.ceil((volta - agora().getTime()) / 60000);
+      return tela('escura', '<div class="caixa centro"><div class="ok-ic amb"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>'
+        + '<h1 style="margin-top:24px;">Ainda faltam ' + falta + ' min do seu almoço</h1><p class="sub">Você saiu às ' + hhmm(sa) + '. Volte às <b style="color:#fff;">' + hhmm(volta) + '</b>.</p>'
+        + '<div class="pilha"><button class="btn" onclick="telaInicio(true)">Ok, vou esperar</button><button class="btn2" onclick="marcar(\'volta_almoco\',true)">Preciso voltar agora</button></div>'
+        + '<p class="sub" style="font-size:14px;margin-top:18px;">Se voltar antes, o dono recebe um aviso de almoço curto.</p></div>');
+    }
+  }
+  telaCamera();
+}
+
+function telaAviso(titulo, texto, tipo) {
+  tela('claro', '<div class="caixa centro"><div class="ok-ic' + (tipo === 'ok' ? '' : ' amb') + '"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></div>'
+    + '<h1 style="margin-top:24px;color:#0F1B2D;">' + esc(titulo) + '</h1><p class="sub">' + esc(texto) + '</p><div class="pilha"><button class="btn" onclick="telaInicio(true)">Voltar</button></div></div>');
+  P.timers.push(setTimeout(function () { telaInicio(); }, 6000));
+}
+
+// ── Câmera e verificação de presença ──
+var DESAFIOS = { piscar: 'Pisque os olhos', sorrir: 'Dê um sorriso', virar: 'Vire o rosto para o lado', centro: 'Olhe para a câmera' };
+var DESAFIO_CURTO = { piscar: 'Piscar', sorrir: 'Sorrir', virar: 'Virar o rosto', centro: 'Foto' };
+function sortear() { var a = ['piscar', 'sorrir', 'virar']; for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a.slice(0, 2).concat(['centro']); }
+
+function carregarMP() {
+  if (MP.lm) return Promise.resolve(MP.lm);
+  if (MP.carregando) return MP.carregando;
+  MP.carregando = (async function () {
+    var m = await import(MP_URL + '/vision_bundle.mjs');
+    var fs = await m.FilesetResolver.forVisionTasks(MP_URL + '/wasm');
+    var op = function (del) { return { baseOptions: { modelAssetPath: MP_MODELO, delegate: del }, outputFaceBlendshapes: true, runningMode: 'VIDEO', numFaces: 2 }; };
+    try { MP.lm = await m.FaceLandmarker.createFromOptions(fs, op('GPU')); } catch (e) { MP.lm = await m.FaceLandmarker.createFromOptions(fs, op('CPU')); }
+    MP.falhou = false; return MP.lm;
+  })().catch(function (e) { MP.carregando = null; MP.falhou = true; throw e; });
+  return MP.carregando;
+}
+
+function pararCamera() {
+  if (P.raf) cancelAnimationFrame(P.raf); P.raf = 0;
+  if (P.stream) { P.stream.getTracks().forEach(function (t) { t.stop(); }); P.stream = null; }
+}
+
+async function telaCamera() {
+  var f = P.func, d = sortear();
+  tela('escura', '<div class="cam-top"><button class="voltar" aria-label="Voltar" onclick="telaInicio(true)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>'
+    + '<div class="cam-q"><b>' + esc(f.nome.split(' ')[0]) + ' · ' + CURTO[P.tipo] + '</b><span id="cam-hora">' + hhmm(agora()) + '</span></div></div>'
+    + '<div class="cam"><video id="video" playsinline muted autoplay></video><div class="oval" id="oval"></div><div class="vivo"><i></i>Câmera ao vivo</div></div>'
+    + '<div class="instr"><h2 id="instr" aria-live="assertive">Abrindo a câmera...</h2><div class="passos" id="passos">' + d.map(function (k, i) { return '<span class="passo" id="ps' + i + '">' + DESAFIO_CURTO[k] + '</span>'; }).join('') + '</div>'
+    + '<p class="dica" id="dica">Os movimentos mudam a cada marcação. A foto é tirada sozinha no final.</p></div>');
+  var video = document.getElementById('video');
+  try {
+    P.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
+  } catch (e) {
+    return telaFalha('Não consegui abrir a câmera', 'Libere o acesso à câmera para este site nas configurações do navegador e tente de novo.');
+  }
+  video.srcObject = P.stream; try { await video.play(); } catch (e) {}
+  var lm = null;
+  try { lm = await Promise.race([carregarMP(), new Promise(function (_, rej) { setTimeout(function () { rej(new Error('demorou')); }, 15000); })]); } catch (e) { lm = null; }
+  if (!document.getElementById('video')) return;
+  if (!lm) return semVerificacao(video);
+  verificar(video, lm, d);
+}
+
+function score(bs, nome) { var c = (bs && bs.categories || []).find(function (x) { return x.categoryName === nome; }); return c ? c.score : 0; }
+
+function verificar(video, lm, d) {
+  var passo = 0, seguidas = 0, abriu = false, semRosto = 0, inicio = performance.now(), ultimoT = -1;
+  var instr = document.getElementById('instr'), dica = document.getElementById('dica'), oval = document.getElementById('oval');
+  function mostrar() {
+    d.forEach(function (k, i) { var e = document.getElementById('ps' + i); if (e) e.className = 'passo' + (i < passo ? ' feito' : i === passo ? ' at' : ''); });
+    instr.textContent = DESAFIOS[d[passo]];
+  }
+  mostrar();
+  function quadro() {
+    if (!document.getElementById('video')) return;
+    if (performance.now() - inicio > 40000) return telaFalha('Não consegui confirmar', 'Fique de frente para a câmera, num lugar com luz, e tente de novo.');
+    if (video.readyState >= 2 && video.currentTime !== ultimoT) {
+      ultimoT = video.currentTime;
+      var r = null; try { r = lm.detectForVideo(video, performance.now()); } catch (e) { r = null; }
+      var n = r && r.faceLandmarks ? r.faceLandmarks.length : 0;
+      if (n !== 1) {
+        oval.classList.remove('ok'); semRosto++;
+        dica.textContent = n > 1 ? 'Só uma pessoa na frente da câmera.' : 'Coloque o rosto dentro do círculo.';
+        if (semRosto > 45 && passo > 0) { passo = 0; seguidas = 0; abriu = false; mostrar(); }
+      } else {
+        semRosto = 0; oval.classList.add('ok');
+        var L = r.faceLandmarks[0], bs = r.faceBlendshapes && r.faceBlendshapes[0];
+        var nariz = L[1], esq = L[234], dir = L[454], lado = (nariz.x - esq.x) / ((dir.x - esq.x) || 1);
+        var pis = Math.min(score(bs, 'eyeBlinkLeft'), score(bs, 'eyeBlinkRight')), olhoAb = Math.max(score(bs, 'eyeBlinkLeft'), score(bs, 'eyeBlinkRight')) < 0.35;
+        var sorr = (score(bs, 'mouthSmileLeft') + score(bs, 'mouthSmileRight')) / 2;
+        var k = d[passo], ok = false;
+        if (k === 'piscar') { if (olhoAb) abriu = true; ok = abriu && pis > 0.5; dica.textContent = 'Feche e abra os olhos.'; }
+        else if (k === 'sorrir') { seguidas = sorr > 0.5 ? seguidas + 1 : 0; ok = seguidas >= 3; dica.textContent = 'Um sorriso aberto.'; }
+        else if (k === 'virar') { seguidas = Math.abs(lado - 0.5) > 0.15 ? seguidas + 1 : 0; ok = seguidas >= 3; dica.textContent = 'Vire devagar para a esquerda ou para a direita.'; }
+        else { seguidas = (Math.abs(lado - 0.5) < 0.08 && olhoAb) ? seguidas + 1 : 0; ok = seguidas >= 6; dica.textContent = 'Fique parado, olhando para a câmera.'; }
+        if (ok) {
+          if (navigator.vibrate) try { navigator.vibrate(40); } catch (e) {}
+          passo++; seguidas = 0; abriu = false;
+          if (passo >= d.length) { var foto = capturar(video); return enviar(foto, true); }
+          mostrar();
+        }
+      }
+    }
+    P.raf = requestAnimationFrame(quadro);
+  }
+  P.raf = requestAnimationFrame(quadro);
+}
+
+function semVerificacao(video) {
+  var n = 3, instr = document.getElementById('instr');
+  document.getElementById('passos').innerHTML = '';
+  document.getElementById('dica').textContent = 'A verificação de movimentos não carregou neste celular. A foto será registrada mesmo assim.';
+  var t = function () {
+    if (!document.getElementById('video')) return;
+    if (n <= 0) return enviar(capturar(video), false);
+    instr.textContent = 'Olhe para a câmera · ' + n; n--; P.timers.push(setTimeout(t, 1000));
+  };
+  t();
+}
+
+function capturar(video) {
+  var w = video.videoWidth || 640, h = video.videoHeight || 480, alvo = 3 / 4, cw, ch;
+  if (w / h > alvo) { ch = h; cw = h * alvo; } else { cw = w; ch = w / alvo; }
+  var c = document.createElement('canvas'); c.width = 360; c.height = 480;
+  var g = c.getContext('2d'); g.translate(360, 0); g.scale(-1, 1);
+  g.drawImage(video, (w - cw) / 2, (h - ch) / 2, cw, ch, 0, 0, 360, 480);
+  return c;
+}
+
+async function enviar(canvas, verificado) {
+  var dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+  pararCamera();
+  var f = P.func, tipo = P.tipo;
+  tela('escura', '<div class="carreg" role="status">Registrando...</div>');
+  var r;
+  try { r = await rpc('ponto_registrar', { p_token: P.token, p_funcionario: f.id, p_tipo: tipo, p_verificado: verificado }); }
+  catch (e) { if (String(e.message) === 'desconectado') return; return telaFalha('A marcação não foi registrada', msgErro(e)); }
+  var blob = await new Promise(function (res) { canvas.toBlob(res, 'image/jpeg', 0.8); });
+  var enviou = false;
+  for (var i = 0; i < 3 && !enviou; i++) {
+    try { var u = await sb.storage.from('gestmarmo-ponto').upload(r.foto, blob, { contentType: 'image/jpeg', upsert: false }); enviou = !u.error; } catch (e) {}
+    if (!enviou) await new Promise(function (ok) { setTimeout(ok, 800); });
+  }
+  if (enviou) { try { await rpc('ponto_foto_ok', { p_token: P.token, p_id: r.id }); } catch (e) {} }
+  f.marcacoes = (f.marcacoes || []).concat([{ tipo: tipo, momento: r.momento }]);
+  telaOk(f, tipo, r.momento, dataUrl, enviou);
+}
+
+function telaOk(f, tipo, momento, foto, enviou) {
+  if (navigator.vibrate) try { navigator.vibrate(200); } catch (e) {}
+  var m = marcsDe(f), cfg = P.dados.config || {}, nome = f.nome.split(' ')[0];
+  var titulo = { entrada: 'Entrada registrada', saida_almoco: 'Bom almoço!', volta_almoco: 'Volta registrada', saida: 'Saída registrada' }[tipo];
+  var sub = { entrada: 'Bom trabalho, ' + nome + '!', saida_almoco: 'Volte às ' + hhmm(new Date(momento).getTime() + (cfg.almoco_min || 60) * 60000) + '.', volta_almoco: 'Bom trabalho, ' + nome + '!', saida: 'Até amanhã, ' + nome + '!' }[tipo];
+  tela('claro', '<div class="caixa" style="align-items:stretch;"><div class="ok-ic"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></div>'
+    + '<h1 class="centro" style="margin-top:24px;color:#0F1B2D;" role="status">' + titulo + '</h1><p class="sub centro" style="font-size:18px;">' + esc(sub) + '</p>'
+    + '<div class="card"><img src="' + foto + '" alt="Foto da marcação"><div><div class="hora">' + hhmm(momento) + '</div><div style="font-size:15px;color:#556070;margin-top:4px;">' + esc(f.nome) + ' · ' + TIPOS[tipo] + '</div>'
+    + (enviou ? '' : '<div style="font-size:14px;color:#B45309;margin-top:6px;font-weight:600;">Marcação feita. A foto não foi enviada (internet fraca).</div>') + '</div></div>'
+    + '<div class="marcs">' + ['entrada', 'saida_almoco', 'volta_almoco', 'saida'].map(function (k) { return '<div class="marc' + (m[k] ? ' on' : '') + '">' + CURTO[k] + '<b>' + (m[k] ? hhmm(m[k]) : '--:--') + '</b></div>'; }).join('') + '</div>'
+    + '<div class="pilha"><button class="btn" onclick="telaInicio()">Pronto</button></div><p class="rod" style="padding-left:0;padding-right:0;">Voltando para a tela inicial em 6 segundos</p></div>');
+  P.timers.push(setTimeout(function () { telaInicio(); }, 6000));
+}
+
+function telaFalha(titulo, texto) {
+  tela('escura', '<div class="caixa centro"><h1 style="margin-top:40px;">' + esc(titulo) + '</h1><p class="sub">' + esc(texto) + '</p><div class="pilha"><button class="btn" onclick="telaCamera()">Tentar de novo</button><button class="btn2" onclick="telaInicio()">Voltar</button></div></div>');
+}
+
+var trava = null;
+async function manterTelaLigada() { try { if ('wakeLock' in navigator && !trava) { trava = await navigator.wakeLock.request('screen'); trava.addEventListener('release', function () { trava = null; }); } } catch (e) {} }
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && document.getElementById('relogio')) { manterTelaLigada(); telaInicio(); } });
+
+(function iniciar() {
+  try { sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false, autoRefreshToken: false } }); }
+  catch (e) { document.getElementById('app').innerHTML = '<div class="carreg">Sem internet. Feche e abra o ponto de novo.</div>'; return; }
+  if (!window.isSecureContext && location.protocol !== 'file:') { document.getElementById('app').innerHTML = '<div class="caixa"><h1>Abra pelo endereço com https</h1><p class="sub">A câmera só funciona em https://gestmarmo.com.br/ponto.html</p></div>'; return; }
+  P.token = ler('gm_ponto_token');
+  if (P.token) telaInicio(); else telaParear();
+})();
+</script>
+</body>
+</html>
