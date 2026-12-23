@@ -74,10 +74,22 @@ h2{font-size:clamp(32px,4.2vw,52px);font-weight:800;max-width:15em}
 .menu .btn{padding:12px 18px;font-size:16px}
 
 /* hero */
-.hero{background:var(--pedra);padding:80px 0 104px;overflow:hidden}
-.hero-grid{display:grid;grid-template-columns:.95fr 1.15fr;gap:56px;align-items:center}
-.hero h1{font-size:clamp(40px,4.5vw,62px);font-weight:800;max-width:11em}
-.hero .sub{font-size:21px}
+.hero{background:var(--granito);color:#DCE3EA;padding:72px 0 88px;overflow:hidden;position:relative}
+.hero-grid{display:grid;grid-template-columns:1fr auto;gap:72px;align-items:center}
+.hero-marca{font-family:var(--disp);font-weight:800;font-size:22px;color:#34C08D;letter-spacing:-.01em;margin-bottom:14px}
+.hero h1{font-size:clamp(40px,4.6vw,64px);font-weight:800;max-width:12em;color:#fff}
+.hero .sub{font-size:21px;color:#A9B5C3}
+.hero .miudo{color:#8C99A9}
+.btn-claro{color:#fff;border-color:rgba(255,255,255,.3);background:transparent}
+.btn-claro:hover{border-color:#fff}
+.hero-video{position:relative}
+.hero-video .tela-cel{position:relative;width:310px}
+.som{position:absolute;right:22px;bottom:22px;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.92);color:var(--granito);border:none;border-radius:99px;padding:9px 14px;font:700 15px var(--txt);cursor:pointer}
+.som svg{width:18px;height:18px}
+.peca{background:var(--pedra)}
+.peca-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:64px;align-items:center}
+.peca .fatos li{color:var(--grafite)}
+.peca .fatos svg{color:var(--esm)}
 .acoes{display:flex;flex-wrap:wrap;gap:14px;margin-top:36px}
 .hero .miudo{margin-top:18px}
 
@@ -99,10 +111,6 @@ h2{font-size:clamp(32px,4.2vw,52px);font-weight:800;max-width:15em}
 .recibo .tot b{font-family:var(--disp);font-size:26px;font-weight:800;color:var(--esm-esc);letter-spacing:-.02em}
 
 /* vídeo */
-.video-sec{background:var(--granito);color:#DCE3EA}
-.video-grid{display:grid;grid-template-columns:auto 1fr;gap:80px;align-items:center}
-.video-sec h2{color:#fff}
-.video-sec .sub{color:#A9B5C3}
 .tela-cel{width:300px;border-radius:34px;padding:10px;background:#05080D;box-shadow:0 0 0 1px #2A3850, 0 40px 80px -24px rgba(0,0,0,.7)}
 .tela-cel video{width:100%;aspect-ratio:9/16;border-radius:25px;background:#0B1422;object-fit:cover}
 .fatos{list-style:none;margin-top:34px;display:grid;gap:16px;max-width:30em}
@@ -201,13 +209,13 @@ footer a:hover{text-decoration:underline}
   .bloco{padding:80px 0}
   .menu a.lk{display:none}
   .hero{padding:48px 0 72px}
-  .hero-grid,.video-grid,.rec,.rec.inv,.quem-grid{grid-template-columns:1fr;gap:44px}
+  .hero-grid,.peca-grid,.rec,.rec.inv,.quem-grid{grid-template-columns:1fr;gap:44px}
+  .hero-video{justify-self:center}
   .rec.inv .rec-txt{order:0}
   .rec{margin-top:72px}
   .chapa-area{padding:0;margin-right:0}
   .recibo{position:relative;right:auto;bottom:auto;width:auto;margin:-28px 16px 0}
   .recibo .tot b{font-size:23px}
-  .video-grid{justify-items:start}
   .compara-row{grid-template-columns:1fr 1fr;gap:6px 20px}
   .compara-row .tema{grid-column:1/-1}
   .compara-row.cab div:first-child{display:none}
@@ -222,8 +230,7 @@ footer a:hover{text-decoration:underline}
   .wrap{padding:0 20px}
   .acoes .btn{width:100%;justify-content:center}
   .menu .btn span{display:none}
-  .tela-cel{width:100%;max-width:320px;margin:0 auto}
-  .video-grid{justify-items:stretch}
+  .hero-video .tela-cel{width:min(300px,82vw)}
   .recibo{width:78%}
   .plano{padding:28px}
 }
@@ -251,15 +258,37 @@ footer a:hover{text-decoration:underline}
 <section class="hero">
   <div class="wrap hero-grid">
     <div>
-      <h1>Saiba quanto sobra em cada peça antes de mandar o preço.</h1>
-      <p class="sub">O GestMarmo calcula o orçamento com os gastos, os tempos e a equipe da sua marmoraria, e acompanha cada pedido da medição à instalação. Feito por quem tem marmoraria.</p>
+      <p class="hero-marca">GestMarmo</p>
+      <h1>O sistema de gestão feito por marmorista para marmoraria.</h1>
+      <p class="sub">Orçamento com o custo real da sua produção, pedidos da medição à instalação, financeiro e retornos de clientes. No computador e no celular, sem instalar nada.</p>
       <div class="acoes">
         <a class="btn btn-wa js-whats" href="#" data-origem="hero"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.75-.86-2.02-.96-.27-.1-.47-.15-.67.15-.2.3-.77.96-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.25-.46-2.38-1.47-.88-.79-1.47-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.75-.72 2-1.41.25-.69.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35M12.05 21.8h-.01a9.8 9.8 0 0 1-5-1.37l-.36-.21-3.72.98 1-3.63-.24-.37a9.8 9.8 0 0 1-1.5-5.23c0-5.42 4.42-9.84 9.85-9.84a9.8 9.8 0 0 1 6.96 2.89 9.8 9.8 0 0 1 2.88 6.96c0 5.43-4.42 9.84-9.84 9.84m8.38-18.22A11.77 11.77 0 0 0 12.05 0C5.5 0 .17 5.33.17 11.88c0 2.1.55 4.14 1.59 5.94L.07 24l6.33-1.66a11.86 11.86 0 0 0 5.65 1.44h.01c6.55 0 11.88-5.33 11.88-11.88 0-3.17-1.24-6.16-3.49-8.4"/></svg> Testar 30 dias grátis</a>
-        <a class="btn btn-linha" href="#video"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/></svg> Ver o vídeo de 1 minuto</a>
+        <a class="btn btn-claro" href="#peca">Ver um orçamento</a>
       </div>
-      <p class="miudo">Sem cartão e sem instalar nada. Eu configuro tudo com você.</p>
+      <p class="miudo">Sem cartão. Eu configuro tudo com você.</p>
     </div>
+    <div class="hero-video">
+      <div class="tela-cel">
+        <video id="vid" muted loop playsinline preload="metadata" poster="lp/video-capa.webp" aria-label="Vídeo de apresentação do GestMarmo">
+          <source src="lp/video.mp4" type="video/mp4">
+        </video>
+        <button type="button" class="som" id="som" aria-label="Ativar o som do vídeo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg> <span>Ouvir</span></button>
+      </div>
+    </div>
+  </div>
+</section>
 
+<section class="bloco peca" id="peca">
+  <div class="wrap peca-grid">
+    <div>
+      <h2>Saiba quanto sobra em cada peça antes de mandar o preço.</h2>
+      <p class="sub">Você lança as medidas e os acabamentos. O GestMarmo calcula com os gastos, os tempos e a equipe da sua marmoraria, e mostra o custo, o preço e o que sobra para você.</p>
+      <ul class="fatos">
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Corte, polimento, recortes e cuba com os seus tempos</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Deslocamento e instalação calculados pela distância</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> PDF com o seu logo, pronto para mandar no WhatsApp</li>
+      </ul>
+    </div>
     <div class="chapa-area" aria-label="Exemplo: uma bancada de granito com custo, venda e margem calculados">
       <div class="chapa">
         <svg class="grao" aria-hidden="true" preserveAspectRatio="none">
@@ -285,7 +314,7 @@ footer a:hover{text-decoration:underline}
             <path d="M100 72 H86 M100 272 H86 M93 72 V272"/>
           </g>
           <g fill="#7FE0B9" font-family="Source Sans, sans-serif" font-size="18" font-weight="600">
-            <text x="230" y="326" text-anchor="middle">1,20 m</text>
+            <text x="150" y="326" text-anchor="middle">1,20 m</text>
             <text x="74" y="172" text-anchor="middle" transform="rotate(-90 74 172)">0,60 m</text>
           </g>
           <g fill="#C9D3DE" font-family="Source Sans, sans-serif" font-size="16">
@@ -305,25 +334,6 @@ footer a:hover{text-decoration:underline}
           <div class="tot"><span>Sobra para a marmoraria</span><b>R$ 453,36</b></div>
         </dl>
       </div>
-    </div>
-  </div>
-</section>
-
-<section class="bloco video-sec" id="video">
-  <div class="wrap video-grid">
-    <div class="tela-cel">
-      <video controls playsinline preload="none" poster="lp/video-capa.webp" aria-label="Vídeo de apresentação do GestMarmo">
-        <source src="lp/video.mp4" type="video/mp4">
-      </video>
-    </div>
-    <div>
-      <h2>O GestMarmo em menos de um minuto.</h2>
-      <p class="sub">Do pedido de orçamento no WhatsApp até a instalação e o dinheiro no banco, tudo num sistema só, no computador e no celular.</p>
-      <ul class="fatos">
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> A equipe da oficina e o medidor usam pelo celular</li>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Cada pessoa vê só o que é da função dela</li>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Os dados de cada marmoraria ficam separados e protegidos</li>
-      </ul>
     </div>
   </div>
 </section>
@@ -541,6 +551,18 @@ var MENSAGEM = 'Olá! Vi o site do GestMarmo e quero testar 30 dias grátis na m
       try { if (window.gtag) gtag('event', 'generate_lead', { method: 'whatsapp', origem: origem }); } catch (e) {}
     });
   });
+  var v = document.getElementById('vid'), som = document.getElementById('som');
+  if (v) {
+    var reduz = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reduz && 'IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } else v.pause(); }); }, { threshold: .4 }).observe(v);
+    } else { v.controls = true; }
+    if (som) som.addEventListener('click', function () {
+      v.muted = !v.muted; if (!v.muted) { v.currentTime = 0; v.play(); }
+      som.querySelector('span').textContent = v.muted ? 'Ouvir' : 'Sem som';
+      som.setAttribute('aria-label', v.muted ? 'Ativar o som do vídeo' : 'Tirar o som do vídeo');
+    });
+  }
   var ano = document.getElementById('ano'); if (ano) ano.textContent = new Date().getFullYear();
 })();
 </script>
