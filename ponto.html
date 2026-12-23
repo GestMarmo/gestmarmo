@@ -95,6 +95,31 @@ var LOGO = '<svg viewBox="0 0 64 64" aria-hidden="true"><polygon points="32,6 58
 
 var sb = null, P = { token: null, dados: null, offset: 0, func: null, tipo: null, stream: null, raf: 0, timers: [] };
 var MP = { lm: null, carregando: null, falhou: false };
+var FA_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15';
+var FA = { api: null, carregando: null };
+function carregarFA() {
+  if (FA.api) return Promise.resolve(FA.api);
+  if (FA.carregando) return FA.carregando;
+  FA.carregando = (async function () {
+    var f = await import(FA_URL + '/dist/face-api.esm.js');
+    try { await f.tf.setBackend('webgl'); } catch (e) { await f.tf.setBackend('cpu'); }
+    await f.tf.ready();
+    await f.nets.tinyFaceDetector.loadFromUri(FA_URL + '/model');
+    await f.nets.faceLandmark68Net.loadFromUri(FA_URL + '/model');
+    await f.nets.faceRecognitionNet.loadFromUri(FA_URL + '/model');
+    FA.api = f; return f;
+  })().catch(function (e) { FA.carregando = null; throw e; });
+  return FA.carregando;
+}
+// "Assinatura" do rosto (128 números). null = não achou rosto; undefined = reconhecimento não carregou
+async function assinatura(canvas) {
+  var f = null;
+  try { f = await Promise.race([carregarFA(), new Promise(function (_, rej) { setTimeout(function () { rej(new Error('demorou')); }, 25000); })]); } catch (e) { return undefined; }
+  try {
+    var d = await f.detectSingleFace(canvas, new f.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.4 })).withFaceLandmarks().withFaceDescriptor();
+    return d ? Array.from(d.descriptor, function (x) { return Math.round(x * 100000) / 100000; }) : null;
+  } catch (e) { return undefined; }
+}
 
 function ler(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 function gravar(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
@@ -164,6 +189,7 @@ async function parear() {
 }
 
 async function telaInicio(semCarregar) {
+  P.modo = null;
   if (!semCarregar) {
     try { await carregar(); } catch (x) {
       if (String(x.message) === 'desconectado') return;
@@ -183,18 +209,34 @@ async function telaInicio(semCarregar) {
     + '<p class="rod">A hora vem do servidor. A foto fica só com o dono.</p>');
   P.timers.push(setInterval(function () { var r = document.getElementById('relogio'); if (r) { r.textContent = hhmm(agora()); document.getElementById('data').textContent = dataLonga(agora()); } }, 1000));
   P.timers.push(setInterval(function () { carregar().then(function () { if (document.getElementById('relogio')) telaInicio(true); }).catch(function () {}); }, 60000));
-  manterTelaLigada(); carregarMP().catch(function () {});
+  manterTelaLigada(); carregarMP().catch(function () {}); carregarFA().catch(function () {});
 }
 
 function escolher(i) {
-  var f = P.dados.equipe[i]; P.func = f;
+  var f = P.dados.equipe[i]; P.func = f; P.falhas = 0; P.ultimo = null;
   var prox = proximas(f);
+  if (prox.length && !f.rosto) return telaCadastroIntro(prox);
   if (!prox.length) return telaAviso('Você já marcou a saída hoje', 'Até amanhã, ' + f.nome.split(' ')[0] + '!', 'ok');
   if (prox.length > 1) {
     return tela('escura', '<div class="caixa"><h1>' + esc(f.nome) + '</h1><p class="sub">Entrou às ' + hhmm(marcsDe(f).entrada) + '. O que você vai marcar agora?</p>'
       + '<div class="pilha"><button class="btn" onclick="marcar(\'saida_almoco\')">Saída para o almoço</button><button class="btn2" onclick="marcar(\'saida\')">Saída (fim do dia)</button><button class="btn2" onclick="telaInicio(true)">Voltar</button></div></div>');
   }
   marcar(prox[0]);
+}
+
+function telaCadastroIntro(prox) {
+  var f = P.func, nome = f.nome.split(' ')[0];
+  tela('escura', '<div class="caixa centro"><div class="ok-ic" style="background:#1E3A5F;"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></div>'
+    + '<h1 style="margin-top:24px;">Olá, ' + esc(nome) + '! Vamos cadastrar o seu rosto</h1>'
+    + '<p class="sub">É só uma vez e leva poucos segundos. Depois, o ponto confere o seu rosto em cada marcação, para ninguém bater no seu lugar.</p>'
+    + '<div class="pilha"><button class="btn" onclick="iniciarCadastro()">Cadastrar meu rosto</button><button class="btn2" onclick="telaInicio(true)">Não sou ' + esc(nome) + '</button></div>'
+    + '<p class="sub" style="font-size:14px;margin-top:18px;">Fique num lugar com luz, sem boné e sem óculos escuros.</p></div>');
+}
+function iniciarCadastro() { P.modo = 'cadastro'; var prox = proximas(P.func); if (prox.length > 1) escolherDepoisCadastro(); else marcar(prox[0]); }
+function escolherDepoisCadastro() {
+  var f = P.func;
+  tela('escura', '<div class="caixa"><h1>' + esc(f.nome) + '</h1><p class="sub">Entrou às ' + hhmm(marcsDe(f).entrada) + '. O que você vai marcar agora?</p>'
+    + '<div class="pilha"><button class="btn" onclick="P.modo=\'cadastro\';marcar(\'saida_almoco\')">Saída para o almoço</button><button class="btn2" onclick="P.modo=\'cadastro\';marcar(\'saida\')">Saída (fim do dia)</button><button class="btn2" onclick="telaInicio(true)">Voltar</button></div></div>');
 }
 
 function marcar(tipo, forcar) {
@@ -297,7 +339,11 @@ function verificar(video, lm, d) {
         if (ok) {
           if (navigator.vibrate) try { navigator.vibrate(40); } catch (e) {}
           passo++; seguidas = 0; abriu = false;
-          if (passo >= d.length) { var foto = capturar(video); return enviar(foto, true); }
+          if (passo >= d.length) {
+            var foto = capturar(video);
+            if (P.modo === 'cadastro') { instr.textContent = 'Fique parado...'; return tirarMaisFotos(video, [foto]); }
+            return enviar(foto, true);
+          }
           mostrar();
         }
       }
@@ -305,6 +351,31 @@ function verificar(video, lm, d) {
     P.raf = requestAnimationFrame(quadro);
   }
   P.raf = requestAnimationFrame(quadro);
+}
+
+function tirarMaisFotos(video, fotos) {
+  if (fotos.length >= 3) return cadastrar(fotos);
+  P.timers.push(setTimeout(function () { if (!document.getElementById('video')) return; fotos.push(capturar(video)); tirarMaisFotos(video, fotos); }, 450));
+}
+
+async function cadastrar(fotos) {
+  pararCamera();
+  var f = P.func;
+  tela('escura', '<div class="carreg" role="status">Cadastrando o seu rosto...</div>');
+  var ds = [];
+  for (var i = 0; i < fotos.length; i++) { var a = await assinatura(fotos[i]); if (a === undefined) return telaFalha('Não consegui cadastrar o rosto', 'O reconhecimento não carregou neste celular. Confira a internet e tente de novo.', true); if (a) ds.push(a); }
+  if (ds.length < 2) return telaFalha('Não consegui ver o seu rosto direito', 'Fique de frente para a câmera, num lugar com luz, sem boné e sem óculos escuros, e tente de novo.');
+  var r;
+  try { r = await rpc('ponto_cadastrar_rosto', { p_token: P.token, p_funcionario: f.id, p_descritores: ds }); }
+  catch (e) { if (String(e.message) === 'desconectado') return; return telaFalha('Não consegui cadastrar o rosto', msgErro(e)); }
+  var ft = r && r.fotos && r.fotos[0];
+  if (ft) {
+    var blob = await new Promise(function (res) { fotos[0].toBlob(res, 'image/jpeg', 0.85); });
+    try { var u = await sb.storage.from('gestmarmo-ponto').upload(ft.foto, blob, { contentType: 'image/jpeg', upsert: false }); if (!u.error) await rpc('ponto_foto_ok', { p_token: P.token, p_id: ft.id }); } catch (e) {}
+  }
+  f.rosto = 'pendente'; P.cadastrou = true; P.modo = null;
+  P.ultimo = { canvas: fotos[0], desc: ds[0], verificado: true };
+  return enviar(fotos[0], true);
 }
 
 function semVerificacao(video) {
@@ -328,14 +399,23 @@ function capturar(video) {
   return c;
 }
 
-async function enviar(canvas, verificado) {
+async function enviar(canvas, verificado, conferir) {
   var dataUrl = canvas.toDataURL('image/jpeg', 0.8);
   pararCamera();
   var f = P.func, tipo = P.tipo;
-  tela('escura', '<div class="carreg" role="status">Registrando...</div>');
+  tela('escura', '<div class="carreg" role="status">' + (conferir ? 'Enviando para o dono conferir...' : 'Conferindo o rosto...') + '</div>');
+  var desc = (P.ultimo && P.ultimo.canvas === canvas) ? P.ultimo.desc : await assinatura(canvas);
+  P.ultimo = { canvas: canvas, desc: desc, verificado: verificado };
+  if (desc === null && f.rosto === 'aprovado' && !conferir) return telaFalha('Não consegui ver o seu rosto direito', 'Fique de frente para a câmera, num lugar com luz, sem boné e sem óculos escuros, e tente de novo.');
   var r;
-  try { r = await rpc('ponto_registrar', { p_token: P.token, p_funcionario: f.id, p_tipo: tipo, p_verificado: verificado }); }
-  catch (e) { if (String(e.message) === 'desconectado') return; return telaFalha('A marcação não foi registrada', msgErro(e)); }
+  try { r = await rpc('ponto_registrar', { p_token: P.token, p_funcionario: f.id, p_tipo: tipo, p_verificado: verificado, p_descritor: desc || null, p_conferir: !!conferir }); }
+  catch (e) {
+    if (String(e.message) === 'desconectado') return;
+    var m = String(e.message || '');
+    if (/ROSTO_NAO_CONFERE/.test(m)) { P.falhas = (P.falhas || 0) + 1; return telaNaoConfere(); }
+    if (/ROSTO_INDISPONIVEL/.test(m)) return telaFalha('Não consegui conferir o rosto', 'O reconhecimento não carregou neste celular. Tente de novo, ou envie para o dono conferir pela foto.', true);
+    return telaFalha('A marcação não foi registrada', msgErro(e));
+  }
   var blob = await new Promise(function (res) { canvas.toBlob(res, 'image/jpeg', 0.8); });
   var enviou = false;
   for (var i = 0; i < 3 && !enviou; i++) {
@@ -344,10 +424,21 @@ async function enviar(canvas, verificado) {
   }
   if (enviou) { try { await rpc('ponto_foto_ok', { p_token: P.token, p_id: r.id }); } catch (e) {} }
   f.marcacoes = (f.marcacoes || []).concat([{ tipo: tipo, momento: r.momento }]);
-  telaOk(f, tipo, r.momento, dataUrl, enviou);
+  telaOk(f, tipo, r.momento, dataUrl, enviou, r.rosto);
 }
 
-function telaOk(f, tipo, momento, foto, enviou) {
+function telaNaoConfere() {
+  var f = P.func, nome = f.nome.split(' ')[0];
+  tela('escura', '<div class="caixa centro"><div class="ok-ic" style="background:#B42318;"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></div>'
+    + '<h1 style="margin-top:24px;">O rosto não confere com o cadastro de ' + esc(nome) + '</h1>'
+    + '<p class="sub">Confira se tocou no nome certo. Se for você mesmo, tente de novo de frente para a câmera e num lugar com luz.</p>'
+    + '<div class="pilha"><button class="btn" onclick="telaCamera()">Tentar de novo</button>'
+    + (P.falhas >= 2 ? '<button class="btn2" onclick="enviar(P.ultimo.canvas,P.ultimo.verificado,true)">Sou eu: enviar para o dono conferir</button>' : '')
+    + '<button class="btn2" onclick="telaInicio(true)">Não sou ' + esc(nome) + '</button></div>'
+    + (P.falhas >= 2 ? '<p class="sub" style="font-size:14px;margin-top:18px;">Se enviar, a marcação entra com a foto e o dono confere se é você.</p>' : '') + '</div>');
+}
+
+function telaOk(f, tipo, momento, foto, enviou, rosto) {
   if (navigator.vibrate) try { navigator.vibrate(200); } catch (e) {}
   var m = marcsDe(f), cfg = P.dados.config || {}, nome = f.nome.split(' ')[0];
   var titulo = { entrada: 'Entrada registrada', saida_almoco: 'Bom almoço!', volta_almoco: 'Volta registrada', saida: 'Saída registrada' }[tipo];
@@ -355,14 +446,18 @@ function telaOk(f, tipo, momento, foto, enviou) {
   tela('claro', '<div class="caixa" style="align-items:stretch;"><div class="ok-ic"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></div>'
     + '<h1 class="centro" style="margin-top:24px;color:#0F1B2D;" role="status">' + titulo + '</h1><p class="sub centro" style="font-size:18px;">' + esc(sub) + '</p>'
     + '<div class="card"><img src="' + foto + '" alt="Foto da marcação"><div><div class="hora">' + hhmm(momento) + '</div><div style="font-size:15px;color:#556070;margin-top:4px;">' + esc(f.nome) + ' · ' + TIPOS[tipo] + '</div>'
-    + (enviou ? '' : '<div style="font-size:14px;color:#B45309;margin-top:6px;font-weight:600;">Marcação feita. A foto não foi enviada (internet fraca).</div>') + '</div></div>'
+    + (enviou ? '' : '<div style="font-size:14px;color:#B45309;margin-top:6px;font-weight:600;">Marcação feita. A foto não foi enviada (internet fraca).</div>')
+    + (rosto === 'ok' ? '<div style="font-size:14px;color:#0A7F58;margin-top:6px;font-weight:600;">Rosto conferido</div>' : rosto === 'nao_confere' || rosto === 'sem_verificacao' ? '<div style="font-size:14px;color:#B45309;margin-top:6px;font-weight:600;">Enviada para o dono conferir</div>' : P.cadastrou ? '<div style="font-size:14px;color:#0A7F58;margin-top:6px;font-weight:600;">Rosto cadastrado. O dono vai aprovar.</div>' : '') + '</div></div>'
     + '<div class="marcs">' + ['entrada', 'saida_almoco', 'volta_almoco', 'saida'].map(function (k) { return '<div class="marc' + (m[k] ? ' on' : '') + '">' + CURTO[k] + '<b>' + (m[k] ? hhmm(m[k]) : '--:--') + '</b></div>'; }).join('') + '</div>'
     + '<div class="pilha"><button class="btn" onclick="telaInicio()">Pronto</button></div><p class="rod" style="padding-left:0;padding-right:0;">Voltando para a tela inicial em 6 segundos</p></div>');
+  P.cadastrou = false;
   P.timers.push(setTimeout(function () { telaInicio(); }, 6000));
 }
 
-function telaFalha(titulo, texto) {
-  tela('escura', '<div class="caixa centro"><h1 style="margin-top:40px;">' + esc(titulo) + '</h1><p class="sub">' + esc(texto) + '</p><div class="pilha"><button class="btn" onclick="telaCamera()">Tentar de novo</button><button class="btn2" onclick="telaInicio()">Voltar</button></div></div>');
+function telaFalha(titulo, texto, podeConferir) {
+  tela('escura', '<div class="caixa centro"><h1 style="margin-top:40px;">' + esc(titulo) + '</h1><p class="sub">' + esc(texto) + '</p><div class="pilha"><button class="btn" onclick="telaCamera()">Tentar de novo</button>'
+    + (podeConferir && P.ultimo && P.ultimo.canvas && P.func && P.func.rosto === 'aprovado' ? '<button class="btn2" onclick="enviar(P.ultimo.canvas,P.ultimo.verificado,true)">Enviar para o dono conferir</button>' : '')
+    + '<button class="btn2" onclick="telaInicio()">Voltar</button></div></div>');
 }
 
 var trava = null;

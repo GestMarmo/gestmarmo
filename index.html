@@ -663,7 +663,7 @@
   .rh-dot{width:10px;height:10px;border-radius:50%;flex:none;}
   .rh-row-i a{color:#047857;font-weight:600;text-decoration:none;} .rh-row-i a:hover{text-decoration:underline;}
   .rt-modal-h{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;font-size:17px;} .rt-x{width:40px;height:40px;border-radius:10px;border:1px solid #E2E8F0;background:#fff;cursor:pointer;font-size:16px;color:#334155;flex-shrink:0;}
-  .pt-hora{font:inherit;background:none;border:0;padding:4px 6px;margin:-4px -6px;border-radius:6px;cursor:pointer;color:#0F172A;font-weight:600;font-variant-numeric:tabular-nums;text-decoration:underline;text-decoration-color:#CBD5E1;text-underline-offset:3px;} .pt-hora:hover{background:#F1F5F9;} .pt-man{font-size:11px;font-weight:600;color:#92400E;background:#FEF3C7;border-radius:6px;padding:1px 6px;text-decoration:none;display:inline-block;} .pt-vazio{color:#94A3B8;font-variant-numeric:tabular-nums;}
+  .pt-hora{font:inherit;background:none;border:0;padding:4px 6px;margin:-4px -6px;border-radius:6px;cursor:pointer;color:#0F172A;font-weight:600;font-variant-numeric:tabular-nums;text-decoration:underline;text-decoration-color:#CBD5E1;text-underline-offset:3px;} .pt-hora:hover{background:#F1F5F9;} .pt-man{font-size:11px;font-weight:600;color:#92400E;background:#FEF3C7;border-radius:6px;padding:1px 6px;text-decoration:none;display:inline-block;} .pt-vazio{color:#94A3B8;font-variant-numeric:tabular-nums;} .pt-man.pt-conf{background:#FEE2E2;color:#B91C1C;} .pt-atencao{border:1px solid #FDE68A;background:#FFFBEB;}
   .pt-codigo{font-size:44px;font-weight:800;letter-spacing:.12em;text-align:center;color:#0F172A;background:#F1F5F9;border-radius:14px;padding:18px 10px;margin:14px 0 8px;font-variant-numeric:tabular-nums;} .pt-passos{margin:4px 0 0 20px;color:#334155;font-size:15px;line-height:1.7;}
   .rh-tab{width:100%;border-collapse:collapse;font-size:14px;min-width:700px;} .rh-tab th{text-align:left;font-size:12px;letter-spacing:.04em;color:#475569;padding:10px;font-weight:700;} .rh-tab td{padding:11px 10px;border-top:1px solid #EEF2F6;color:#334155;vertical-align:middle;} .rh-tab tbody tr:hover{background:#F8FAFC;}
   .rh-pess{display:flex;align-items:center;gap:12px;color:#0F172A;text-decoration:none;}
@@ -1351,7 +1351,7 @@ function toggleFiltroAv() {
 <div class="notif" id="notif"></div>
 
 <script>
-const MF_VERSAO = '23/12 · GestMarmo 0.7.1 (perfil gerente)'; // conferir em cada aparelho se já está com o arquivo novo
+const MF_VERSAO = '23/12 · GestMarmo 0.7.2 (ponto com reconhecimento do rosto)'; // conferir em cada aparelho se já está com o arquivo novo
 // Código curto deste aparelho/navegador (ex.: #A3F9). Fica guardado no navegador e aparece na lateral do
 // sistema, nos erros registrados e em cada orçamento gravado — assim sabemos QUAL aparelho fez o quê.
 function mfAparelho() {
@@ -5311,6 +5311,7 @@ function ptCalcDia(f, diaISO, marcs, cfg, hojeISO) {
   var j = ptJornada(cfg, diaISO), alm = cfg.almoco_min || 0, tol = cfg.tolerancia || 0, prev = ptPrevisto(cfg, diaISO);
   var r = { dia: diaISO, prev: prev, trab: null, saldo: null, st: '', cls: 'rt-cinza', alertas: [], m: {}, abono: null };
   marcs.forEach(function (x) { if (x.tipo === 'abono') r.abono = x; else if (!r.m[x.tipo] || x.momento < r.m[x.tipo].momento) r.m[x.tipo] = x; });
+  if (marcs.some(function (x) { return (x.rosto_status === 'nao_confere' || x.rosto_status === 'sem_verificacao') && !x.conferida; })) r.alertas.push('Rosto para conferir');
   var antesAdm = f && f.admissao && diaISO < f.admissao, depoisDesl = f && f.desligamento && diaISO > f.desligamento;
   if (antesAdm || depoisDesl) { r.prev = 0; r.st = antesAdm ? 'Antes da admissão' : 'Desligado'; return r; }
   var tem = PT_TIPOS.some(function (k) { return r.m[k]; });
@@ -5389,6 +5390,10 @@ async function ptCarregar() {
   var a = await sb.from('ponto_config').select('*').maybeSingle();
   var b = await sb.from('ponto_marcacoes').select('*').gte('dia', dIni).lt('dia', dFim).order('momento').limit(10000);
   var c = await sb.from('ponto_aparelhos').select('*').eq('ativo', true).order('criado_em');
+  var ro = await sb.from('ponto_rostos').select('id,funcionario_id,foto,status,criado_em,aprovado_em').order('criado_em');
+  PT.rostosOk = !ro.error; PT.rostos = ro.data || [];
+  var pc = await sb.from('ponto_marcacoes').select('*').in('rosto_status', ['nao_confere', 'sem_verificacao']).eq('conferida', false).eq('anulada', false).order('momento', { ascending: false }).limit(200);
+  PT.conferir = pc.error ? [] : (pc.data || []);
   var e = a.error || b.error || c.error;
   if (e) { PT.ok = false; PT.erro = e.message; return; }
   PT.cfg = Object.assign({}, PT_CFG_PADRAO, a.data || {}); PT.temCfg = !!a.data;
@@ -5431,6 +5436,7 @@ function ptRender(el) {
     + rhCard('HORAS DEVIDAS', ptFmt(tot.deve), 'atrasos e saídas antes', tot.deve ? ['#FECACA', '#B91C1C'] : ['#E2E8F0', '#334155'])
     + rhCard('FALTAS', tot.faltas, tot.alertas ? tot.alertas + ' alerta(s) no mês' : 'nenhum alerta no mês', tot.faltas ? ['#FECACA', '#B91C1C'] : ['#E2E8F0', '#334155'])
     + '</div>';
+  h += ptCaixaConferir();
   // Dia
   h += '<div class="rh-box"><div class="rh-box-h"><h2>' + (PT.dia === hoje ? 'Hoje, ' : '') + ptDiaNome(PT.dia) + '</h2><div class="rt-acts">'
     + '<button class="rt-btn" aria-label="Dia anterior" onclick="ptIrDia(-1)">‹</button><input type="date" class="form-input" aria-label="Escolher dia" value="' + PT.dia + '" max="' + hoje + '" onchange="if(this.value){PT.dia=this.value;renderRH();}" style="width:auto;">'
@@ -5439,7 +5445,7 @@ function ptRender(el) {
   if (!linhasDia.length) h += '<div class="ag-empty" style="padding:18px 6px;">Cadastre os funcionários no RH para acompanhar o ponto.</div>';
   else h += '<div style="overflow-x:auto;"><table class="rh-tab"><thead><tr><th>FUNCIONÁRIO</th><th>ENTRADA</th><th>SAÍDA ALMOÇO</th><th>VOLTA ALMOÇO</th><th>SAÍDA</th><th>TRABALHADO</th><th>SALDO</th><th>SITUAÇÃO</th><th></th></tr></thead><tbody>'
     + linhasDia.map(function (x) {
-      var r = x.r, cel = function (k) { var m = r.m[k]; if (!m) return '<td class="pt-vazio">--:--</td>'; return '<td><button class="pt-hora" onclick="ptVerFoto(\'' + m.id + '\')" title="Ver a foto">' + ptHora(m.momento) + (m.origem === 'manual' ? ' <span class="pt-man" title="Lançada no sistema: ' + gmEsc(m.motivo || '') + '">manual</span>' : (m.verificado ? '' : ' <span class="pt-man" title="Sem a verificação de movimentos">sem verif.</span>')) + '</button></td>'; };
+      var r = x.r, cel = function (k) { var m = r.m[k]; if (!m) return '<td class="pt-vazio">--:--</td>'; return '<td><button class="pt-hora" onclick="ptVerFoto(\'' + m.id + '\')" title="Ver a foto">' + ptHora(m.momento) + (m.origem === 'manual' ? ' <span class="pt-man" title="Lançada no sistema: ' + gmEsc(m.motivo || '') + '">manual</span>' : ((m.rosto_status === 'nao_confere' || m.rosto_status === 'sem_verificacao') && !m.conferida ? ' <span class="pt-man pt-conf" title="O rosto não conferiu: confira a foto">conferir</span>' : (m.verificado ? '' : ' <span class="pt-man" title="Sem a verificação de movimentos">sem verif.</span>'))) + '</button></td>'; };
       return '<tr><td><b>' + gmEsc(x.f.nome) + '</b>' + (r.alertas.length ? '<div class="rt-meta" style="margin:2px 0 0;color:#B45309;">' + gmEsc(r.alertas.join(' · ')) + '</div>' : '') + (r.abono && r.st === 'Abonado' ? '<div class="rt-meta" style="margin:2px 0 0;">' + gmEsc(r.abono.motivo || '') + '</div>' : '') + '</td>'
         + cel('entrada') + cel('saida_almoco') + cel('volta_almoco') + cel('saida')
         + '<td>' + (r.trab != null && r.st !== 'Falta' ? ptFmt(r.trab) : '—') + '</td><td><b style="color:' + (r.saldo > 0 ? '#047857' : r.saldo < 0 ? '#B91C1C' : '#334155') + ';">' + (r.saldo != null && r.st !== 'Falta' ? ptFmt(r.saldo, true) : '—') + '</b></td>'
@@ -5457,8 +5463,80 @@ function ptRender(el) {
         + '<td><button class="rt-btn" onclick="ptAbrirEspelho(\'' + x.f.id + '\')">Ver dia a dia</button></td></tr>';
     }).join('') + '</tbody></table></div>';
   h += '<p class="rt-meta" style="margin:10px 2px 0;">Saldo = horas extras − horas devidas. As faltas aparecem separadas. Dias abonados (feriado, atestado, folga combinada) não contam.</p></div>'
+    + ptCaixaRostos()
     + '<p class="rt-meta" style="margin:4px 2px 30px;">Controle interno de presença e horas. Não substitui o ponto eletrônico oficial (REP) para empresas obrigadas a ter um.</p>';
   el.innerHTML = h;
+}
+function ptNomeF(fid) { var f = RH.func.find(function (x) { return x.id === fid; }); return f ? f.nome : 'Funcionário'; }
+function ptRostoDe(fid) { var rs = (PT.rostos || []).filter(function (r) { return r.funcionario_id === fid; }); if (!rs.length) return null; var ap = rs.some(function (r) { return r.status === 'aprovado'; }); return { st: ap ? 'aprovado' : 'pendente', foto: (rs.find(function (r) { return r.foto; }) || {}).foto, quando: ap ? (rs.find(function (r) { return r.aprovado_em; }) || {}).aprovado_em : rs[0].criado_em }; }
+function ptCaixaConferir() {
+  var pend = RH.func.filter(function (f) { var r = ptRostoDe(f.id); return f.ativo && r && r.st === 'pendente'; });
+  var conf = PT.conferir || [];
+  if (!pend.length && !conf.length) return '';
+  var h = '<div class="rh-box pt-atencao"><div class="rh-box-h"><h2>Precisa da sua conferência</h2></div>';
+  pend.forEach(function (f) {
+    h += '<div class="rh-row"><span class="rh-dot" style="background:#2563EB;"></span><div class="rh-row-i"><b>Cadastro do rosto de ' + gmEsc(f.nome) + '</b><div class="rt-meta">Feito no celular da loja ' + ptQuando(ptRostoDe(f.id).quando) + '. Confira se a foto é mesmo dele(a).</div></div>'
+      + '<button class="rt-btn" onclick="ptVerRosto(\'' + f.id + '\')">Ver foto</button><button class="rt-btn rt-btn-pri" onclick="ptAprovarRosto(\'' + f.id + '\')">Aprovar</button></div>';
+  });
+  conf.forEach(function (m) {
+    h += '<div class="rh-row"><span class="rh-dot" style="background:#D97706;"></span><div class="rh-row-i"><b>' + gmEsc(ptNomeF(m.funcionario_id)) + ' · ' + PT_NOME[m.tipo] + ' às ' + ptHora(m.momento) + '</b><div class="rt-meta">' + ptDiaNome(m.dia) + ' · ' + (m.rosto_status === 'nao_confere' ? 'o rosto não conferiu com o cadastro' : 'o celular não conseguiu conferir o rosto') + '</div></div>'
+      + '<button class="rt-btn rt-btn-pri" onclick="ptAbrirConferir(\'' + m.id + '\')">Conferir</button></div>';
+  });
+  return h + '</div>';
+}
+function ptCaixaRostos() {
+  var fs = RH.func.filter(function (f) { return f.ativo; }).sort(function (a, b) { return a.nome.localeCompare(b.nome); });
+  var h = '<div class="rh-box"><div class="rh-box-h"><h2>Rostos cadastrados</h2></div>';
+  if (PT.rostosOk === false) return h + '<div class="rt-aviso">Para conferir o rosto em cada marcação, rode o arquivo <b>gestmarmo_ponto_rosto.sql</b> no Supabase (SQL Editor) uma vez.</div></div>';
+  h += '<div style="overflow-x:auto;"><table class="rh-tab"><thead><tr><th>FUNCIONÁRIO</th><th>ROSTO</th><th></th></tr></thead><tbody>' + fs.map(function (f) {
+    var r = ptRostoDe(f.id);
+    var tag = !r ? '<span class="rt-tag rt-cinza">Sem cadastro</span>' : r.st === 'aprovado' ? '<span class="rt-tag rt-ok">Cadastrado</span>' : '<span class="rt-tag rt-amb">Aguardando sua aprovação</span>';
+    return '<tr><td><b>' + gmEsc(f.nome) + '</b></td><td>' + tag + '</td><td style="text-align:right;">' + (r ? '<button class="rt-btn" onclick="ptVerRosto(\'' + f.id + '\')">Ver foto</button>' + (r.st === 'pendente' ? '<button class="rt-btn rt-btn-pri" onclick="ptAprovarRosto(\'' + f.id + '\')">Aprovar</button>' : '') + '<button class="rt-lnk" style="color:#B91C1C;" onclick="ptApagarRosto(\'' + f.id + '\')">' + (r.st === 'pendente' ? 'Recusar' : 'Apagar cadastro') + '</button>' : '<span class="rt-meta">Cadastra na primeira vez que bater o ponto</span>') + '</td></tr>';
+  }).join('') + '</tbody></table></div>';
+  return h + '<p class="rt-meta" style="margin:10px 2px 0;">O funcionário cadastra o rosto no celular da loja na primeira marcação, e você aprova aqui. Depois de aprovado, o ponto só aceita a marcação se o rosto conferir. Para refazer o cadastro, apague e peça para ele bater o ponto de novo.</p></div>';
+}
+async function ptUrlFoto(cam) { if (!cam) return ''; var s = await getSB().storage.from('gestmarmo-ponto').createSignedUrl(cam, 600); return s.data ? (s.data.signedUrl || s.data.signedURL) : ''; }
+async function ptVerRosto(fid) {
+  var r = ptRostoDe(fid); if (!r) return;
+  var url = await ptUrlFoto(r.foto);
+  rhModal('pt-rosto', 380, '<div class="rt-modal-h"><b>Cadastro do rosto · ' + gmEsc(ptNomeF(fid)) + '</b><button class="rt-x" aria-label="Fechar" onclick="document.getElementById(\'pt-rosto\').remove()">✕</button></div>'
+    + (url ? '<img src="' + url + '" alt="Foto do cadastro do rosto" style="width:100%;border-radius:12px;display:block;background:#E2E8F0;aspect-ratio:3/4;object-fit:cover;">' : '<div class="ag-empty" style="padding:30px 10px;">A foto do cadastro não chegou.</div>')
+    + '<div class="rt-meta" style="margin-top:10px;">' + (r.st === 'aprovado' ? 'Aprovado ' + ptQuando(r.quando) + '.' : 'Aguardando sua aprovação. Aprove só se a foto for mesmo de ' + gmEsc(ptNomeF(fid)) + '.') + '</div>'
+    + (r.st === 'pendente' ? '<div class="rt-acts" style="justify-content:flex-end;margin-top:12px;"><button class="rt-btn" onclick="document.getElementById(\'pt-rosto\').remove();ptApagarRosto(\'' + fid + '\')">Recusar</button><button class="rt-btn rt-btn-pri" onclick="document.getElementById(\'pt-rosto\').remove();ptAprovarRosto(\'' + fid + '\')">Aprovar</button></div>' : ''));
+}
+async function ptAprovarRosto(fid) {
+  var r = await getSB().from('ponto_rostos').update({ status: 'aprovado' }).eq('funcionario_id', fid).eq('status', 'pendente');
+  if (r.error) { alert('Não foi possível aprovar: ' + r.error.message); return; }
+  (PT.rostos || []).forEach(function (x) { if (x.funcionario_id === fid) { x.status = 'aprovado'; x.aprovado_em = new Date().toISOString(); } });
+  renderRH(); showNotif('Rosto de ' + ptNomeF(fid) + ' aprovado');
+}
+async function ptApagarRosto(fid) {
+  var r0 = ptRostoDe(fid);
+  if (!confirm(r0 && r0.st === 'pendente' ? 'Recusar este cadastro? Na próxima marcação, ' + ptNomeF(fid) + ' cadastra o rosto de novo.' : 'Apagar o cadastro do rosto de ' + ptNomeF(fid) + '? Até ele cadastrar de novo, o ponto não confere o rosto dele.')) return;
+  var fotos = (PT.rostos || []).filter(function (x) { return x.funcionario_id === fid && x.foto; }).map(function (x) { return x.foto; });
+  var r = await getSB().from('ponto_rostos').delete().eq('funcionario_id', fid);
+  if (r.error) { alert('Não foi possível apagar: ' + r.error.message); return; }
+  if (fotos.length) { try { await getSB().storage.from('gestmarmo-ponto').remove(fotos); } catch (e) {} }
+  PT.rostos = (PT.rostos || []).filter(function (x) { return x.funcionario_id !== fid; });
+  renderRH(); showNotif('Cadastro apagado');
+}
+async function ptAbrirConferir(id) {
+  var m = (PT.conferir || []).find(function (x) { return x.id === id; }) || PT.marc.find(function (x) { return x.id === id; }); if (!m) return;
+  var r = ptRostoDe(m.funcionario_id);
+  var u1 = await ptUrlFoto(r && r.foto), u2 = (m.foto && !m.foto_pendente) ? await ptUrlFoto(m.foto) : '';
+  var img = function (u, t) { return '<figure style="margin:0;flex:1 1 0;min-width:0;"><figcaption class="rh-dk" style="margin-bottom:6px;">' + t + '</figcaption>' + (u ? '<img src="' + u + '" alt="' + t + '" style="width:100%;border-radius:12px;display:block;background:#E2E8F0;aspect-ratio:3/4;object-fit:cover;">' : '<div class="ag-empty" style="aspect-ratio:3/4;display:flex;align-items:center;justify-content:center;background:#F1F5F9;border-radius:12px;">Sem foto</div>') + '</figure>'; };
+  rhModal('pt-conf', 560, '<div class="rt-modal-h"><b>' + gmEsc(ptNomeF(m.funcionario_id)) + ' · ' + PT_NOME[m.tipo] + ' às ' + ptHora(m.momento) + '</b><button class="rt-x" aria-label="Fechar" onclick="document.getElementById(\'pt-conf\').remove()">✕</button></div>'
+    + '<div class="rt-meta" style="margin-bottom:12px;">' + ptDiaNome(m.dia) + ' · ' + (m.rosto_status === 'nao_confere' ? 'O sistema achou que o rosto não é o do cadastro, e o funcionário pediu para você conferir.' : 'O celular não conseguiu conferir o rosto nesta marcação.') + ' É a mesma pessoa?</div>'
+    + '<div style="display:flex;gap:12px;">' + img(u1, 'CADASTRO') + img(u2, 'NA MARCAÇÃO') + '</div>'
+    + '<div class="rt-acts" style="justify-content:flex-end;margin-top:14px;"><button class="rt-btn" style="color:#B91C1C;" onclick="ptConferirResultado(\'' + id + '\',false)">Não é: anular a marcação</button><button class="rt-btn rt-btn-pri" onclick="ptConferirResultado(\'' + id + '\',true)">É a mesma pessoa</button></div>');
+}
+async function ptConferirResultado(id, ok) {
+  var dados = ok ? { conferida: true } : { conferida: true, anulada: true, anulada_motivo: 'Rosto não conferiu: não era o funcionário' };
+  var r = await getSB().from('ponto_marcacoes').update(dados).eq('id', id);
+  if (r.error) { alert('Não foi possível salvar: ' + r.error.message); return; }
+  [PT.marc, PT.conferir || []].forEach(function (l) { var m = l.find(function (x) { return x.id === id; }); if (m) Object.assign(m, dados); });
+  PT.conferir = (PT.conferir || []).filter(function (x) { return x.id !== id; });
+  document.getElementById('pt-conf')?.remove(); renderRH(); showNotif(ok ? 'Marcação confirmada' : 'Marcação anulada');
 }
 function ptQuando(iso) { if (!iso) return ''; var d = (Date.now() - new Date(iso).getTime()) / 60000; if (d < 2) return 'agora há pouco'; if (d < 60) return 'há ' + Math.round(d) + ' min'; if (d < 1440) return 'há ' + Math.round(d / 60) + ' h'; return 'em ' + new Date(iso).toLocaleDateString('pt-BR'); }
 function ptIrDia(n) { var d = ptMudaDia(PT.dia, n); if (d > ptHoje()) return; PT.dia = d; renderRH(); }
